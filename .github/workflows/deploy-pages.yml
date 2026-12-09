@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -38,6 +39,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Hent kildekoden
         uses: actions/checkout@v6
@@ -164,7 +167,30 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./_site
+          name: ${{ env.PAGES_ARTIFACT }}
+
+      - name: Vent til opplastingen er synlig for publisering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..20}; do
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false) | .name')
+            count=$(printf '%s\n' "$names" | grep -Fxc "$PAGES_ARTIFACT" || true)
+            if [ "$count" = 1 ]; then
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo 'Flere opplastinger har navnet for dette publiseringsforsøket.' >&2
+              exit 1
+            fi
+            if [ "$attempt" -lt 20 ]; then sleep 3; fi
+          done
+          echo 'Opplastingen ble ikke synlig innen fristen. Publisering er stoppet.' >&2
+          exit 1
 
       - name: Publiser siden
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
