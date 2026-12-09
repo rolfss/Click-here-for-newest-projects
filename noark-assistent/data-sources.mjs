@@ -7,6 +7,26 @@ export const BUILD_INFO = Object.freeze({
 });
 
 export const SOURCES = Object.freeze([
+  {
+    id: 'na-system-requirements',
+    title: 'Veiledning til arkivforskriftens § 5. Krav til informasjonssystemer',
+    shortTitle: '§ 5 – krav til informasjonssystemer',
+    publisher: 'Nasjonalarkivet', published: '07.12.2026', updated: '08.12.2026',
+    verifiedAt: '2026-12-09', type: 'Offisiell veiledning', status: 'current-guidance',
+    url: 'https://www.nasjonalarkivet.no/veiledere/veiledning-til-arkivforskriftens-%C2%A7-5-krav-til-informasjonssystemer/',
+    scope: 'Organer underlagt arkivlova; informasjonssystemer med dokumentasjon som skal forvaltes som arkiv',
+    note: 'Ny veiledning til eksisterende § 5. Skill forklaring av krav fra anbefalinger; veilederen er ikke en ferdig kravspesifikasjon.'
+  },
+  {
+    id: 'na-system-review-timing',
+    title: 'Når bør dere vurdere om systemene oppfyller kravene i arkivforskriften § 5?',
+    shortTitle: 'Når bør systemene vurderes mot § 5?',
+    publisher: 'Nasjonalarkivet', published: '08.12.2026', updated: '08.12.2026',
+    verifiedAt: '2026-12-09', type: 'Offisiell veiledning', status: 'current-guidance',
+    url: 'https://www.nasjonalarkivet.no/veiledere/nar-bor-dere-vurdere-om-systemene-oppfyller-kravene-i-arkivforskriften-%C2%A7-5/',
+    scope: 'Organer underlagt arkivlova; vurdering av nye, eksisterende, endrede og felles informasjonssystemer',
+    note: 'Situasjoner og roller som gjør en vurdering aktuell; ingen ny lovregel eller fast kontrollfrist.'
+  },
   { id: 'na-conversion-exemption', title: 'Veileder om unntak fra tekniske krav til konverteringen', shortTitle: 'Unntak fra tekniske konverteringskrav', publisher: 'Nasjonalarkivet', published: 'Publiseringsdato ikke bekreftet', type: 'Offisiell veiledning', url: 'https://www.nasjonalarkivet.no/veiledere/veileder-om-unntak-fra-tekniske-krav-til-konverteringen/', note: 'Tekniske krav og avgrenset unntaksadgang etter § 16; tapsfrihet består.', scope: 'Statlige organers konvertering av avsluttede analoge arkiver', verifiedAt: '2026-11-12', status: 'current-guidance' },
   { id: 'na-destruction-exemption', title: 'Veileder om unntak fra forbudet mot destruksjon etter konvertering', shortTitle: 'Unntak fra aldersforbudet mot destruksjon', publisher: 'Nasjonalarkivet', published: 'Publiseringsdato ikke bekreftet', type: 'Offisiell veiledning', url: 'https://www.nasjonalarkivet.no/veiledere/veileder-om-unntak-fra-forbudet-mot-destruksjon-etter-konvertering/', note: 'Unntak fra § 19 første ledd; vernet i andre ledd og konverteringskravene består.', scope: 'Offentlige organer som vil destruere originaler fra 1950 eller tidligere etter konvertering', verifiedAt: '2026-11-12', status: 'current-guidance' },
   { id: 'na-digital-transfer-exemption', title: 'Veileder om unntak fra kravet om digital avlevering av arkiv', shortTitle: 'Unntak fra digital avlevering', publisher: 'Nasjonalarkivet', published: 'Publiseringsdato ikke bekreftet', type: 'Offisiell veiledning', url: 'https://www.nasjonalarkivet.no/veiledere/veileder-om-unntak-fra-kravet-om-digital-avlevering-av-arkiv/', note: 'Søknad og konkret vurdering etter § 20; eksempler gir ikke automatisk tillatelse.', scope: 'Statlige organers avlevering til Nasjonalarkivet', verifiedAt: '2026-11-12', status: 'current-guidance' },

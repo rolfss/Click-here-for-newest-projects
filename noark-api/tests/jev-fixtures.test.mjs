@@ -55,7 +55,7 @@ for (const fixture of EVAL_CASES) {
 test('paraphrased development labels retain their actual corpus support and scope', () => {
   const expectations = [
     ['departed-employee-history', 'req-4-5-9', /settes passive/, /oversikt over når brukere var aktive/, 'noark-v6'],
-    ['procurement-vendor-exit', 'section-5-export', /eksporteres kontrollert/, /tidlig testuttrekk/, 'systems-guidance'],
+    ['procurement-vendor-exit', 'section-5-export', /maskinlesbar dokumentasjon.*metadata og sammenhenger/, /eksport uten leverandørhjelp.*er anbefalinger/, 'na-system-requirements'],
     ['old-errors-before-transfer', 'noark-extract-cleanup', /dokumenteres og forklares/, /databaseopprydding/, 'noark-now'],
     ['personal-access-other-people', 'req-6-13-14', /lovbestemt innsyn/, /andre parter skjermes/, 'noark-v6'],
   ];

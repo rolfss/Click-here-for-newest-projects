@@ -6,6 +6,24 @@ const verifiedAt = '2026-09-22';
 
 export const ARCHIVAL_MAINTENANCE_RECORDS = Object.freeze([
   record({
+    id: 'section-5-system-whole', source: 'na-system-requirements',
+    title: '§ 5 kan oppfylles gjennom dokumentert samspill mellom systemer',
+    section: 'Om veilederen; Målgruppe', topic: 'Informasjonssystem', verifiedAt: '2026-12-09',
+    scope: 'Organer underlagt arkivlova; systemer og integrasjoner som behandler dokumentasjon som skal forvaltes som arkiv',
+    tags: ['§ 5', 'systemhelhet', 'samspill', 'flere systemer', 'integrasjoner', 'arkitektur', 'dokumentert', 'kravspesifikasjon', 'livsløp'],
+    summary: 'Funksjonene etter § 5 kan ligge i ett system eller i et dokumentert samspill mellom flere løsninger. Organet må kunne vise at helheten oppfyller kravene gjennom dokumentasjonens levetid.',
+    detail: 'Avklar hvilken dokumentasjon som omfattes, hvilke systemer og integrasjoner som behandler den, og hvor funksjonene ivaretas. Veilederen forklarer eksisterende krav og gir særskilte anbefalinger; den er ikke en ferdig kravspesifikasjon. Konkretiser behovene sammen med arkivfaglige og tekniske miljøer.',
+  }),
+  record({
+    id: 'section-5-review-timing', source: 'na-system-review-timing',
+    title: 'Vurder § 5 ved nye, eksisterende, endrede og felles systemer',
+    section: 'Situasjoner som gjør en vurdering aktuell; Hvem bør involveres', topic: 'Informasjonssystem', verifiedAt: '2026-12-09',
+    scope: 'Organer underlagt arkivlova; råd om når systemers arkivfunksjoner bør vurderes',
+    tags: ['§ 5', 'vurdering', 'integrasjoner', 'KI', 'kunstig intelligens', 'automatisering', 'leverandøroppdatering', 'systemendring', 'felles oppgaveløsning', 'anskaffelse', 'egenkontroll'],
+    summary: 'Nasjonalarkivet anbefaler å vurdere § 5 ved nye systemer, gjennomgang av eksisterende systemer, videreutvikling og felles oppgaveløsning. Også små endringer kan påvirke dokumentasjonen.',
+    detail: 'Integrasjoner, KI, automatisering, nye arbeidsprosesser og leverandøroppdateringer kan gjøre en vurdering aktuell. Avklar virkningen for metadata, sporbarhet, bevaring, sletting og tilgang; ved felles løsninger også ansvarsfordelingen. Involver ledelse, dokumentasjonsforvaltere og tekniske miljøer. Veiledningen angir ingen fast kontrollfrist.',
+  }),
+  record({
     id: 'arkade-2-13-2-fagsystem',
     source: 'arkade-2-13-2',
     title: 'Arkade 2.13.2 retter SpecializedSystem til Fagsystem',

@@ -142,7 +142,7 @@ export const EVAL_CASES = [
     question: 'Vi skal kjøpe et nytt saksbehandlingssystem. Hvordan unngår vi å bli låst til leverandøren når vi senere skal bytte?',
     history: [],
     relevantRecordIds: ['section-5-export'],
-    labelRationale: 'Posten knytter eksportkrav i anskaffelsen og et tidlig testuttrekk til mindre risiko ved systembytte. Dette gir et konkret tiltak, ikke en garanti mot all leverandørbinding.',
+    labelRationale: 'Posten krever maskinlesbar og etterkontrollerbar eksport med metadata og sammenhenger, og anbefaler eksport uten leverandørhjelp. Dette støtter systembytte, men gir ingen garanti mot all leverandørbinding.',
     claims: [],
   },
   {
