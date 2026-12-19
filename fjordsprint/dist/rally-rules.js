@@ -1,7 +1,8 @@
 /** Saksrally 3: deterministic game rules, independent of rendering and DOM. */
-export const VERSION = '3.2.0';
+export const VERSION = '3.3.0';
 export const SCORE_TTL = 48 * 60 * 60 * 1000;
 export const SCORE_KEY = 'fjordsprint-career-scores-v3';
+export const CANNON_MAX_YAW = 0.68; // ±39° swivel for agile turret maneuverability
 export const CAREERS = Object.freeze([
   {name:'Rådgiver',juice:0,height:80,stars:1,motto:'Et lite steg for bilen. Et stort steg for dokumentasjonen.'},
   {name:'Seniorrådgiver',juice:20,height:220,stars:2,motto:'Du har nå nok erfaring til å vite hvor vedlegget ligger.'},
@@ -26,24 +27,41 @@ export function createChallenge(track,index=0){
   // Alternate shoulders while leaving room to steer around each troll.
   const lanes=[-5,5,-7,6,-3,7,4,-6,3,-7,6,-4];
   const spots=track.config.trolls??[];
-  return {time:0,pressure:100,cooldown:0,shots:[],effects:[],nextShot:0,juice:0,correct:0,attempted:0,cleared:0,hits:0,fired:0,bumps:0,combo:0,bestCombo:0,
+  return {time:0,pressure:100,cooldown:0,shots:[],effects:[],nextShot:0,juice:0,correct:0,attempted:0,cleared:0,hits:0,fired:0,bumps:0,combo:0,bestCombo:0,aimYaw:0,
     trolls:spots.map((q,i)=>{const targetX=lanes[(i+index*3)%lanes.length],side=Math.sign(targetX);
       return {id:i,s:q*track.length,targetX,x:side*(track.config.width/2+5),side,age:0,hp:2,phase:'sleep',flash:0,excuse:EXCUSES[(i+index*5)%EXCUSES.length]};})};
 }
 export function awardAnswer(game,correct){game.attempted++;if(correct){game.correct++;game.juice+=18;}}
-export function aimTarget(game,car){return game.trolls.filter(t=>['entering','active'].includes(t.phase)&&t.s>car.s+3&&t.s-car.s<150).sort((a,b)=>a.s-b.s).find(t=>Math.abs(Math.atan2(t.x-car.x,t.s-car.s)-car.heading)<.16)||null;}
+export function aimTarget(game,car,aimOffset=0){
+  const desiredHeading=car.heading+clamp(aimOffset,-CANNON_MAX_YAW,CANNON_MAX_YAW);
+  return game.trolls
+    .filter(t=>['entering','active'].includes(t.phase)&&t.s>car.s+3&&t.s-car.s<180)
+    .sort((a,b)=>a.s-b.s)
+    .find(t=>Math.abs(Math.atan2(t.x-car.x,t.s-car.s)-desiredHeading)<.58)||null;
+}
 export function stepChallenge(game,car,before,input,dt,{assist=true}={}){
-  const events=[];game.time+=dt;game.pressure=Math.min(100,game.pressure+20*dt);game.cooldown=Math.max(0,game.cooldown-dt);
-  for(const t of game.trolls){t.flash=Math.max(0,t.flash-dt);if(t.phase==='sleep'&&t.s-car.s<175){t.phase='entering';t.age=0;events.push({type:'troll-warning',troll:t});}
+  const events=[];game.time+=dt;
+  const rechargeRate=input.tailwind?38:26;
+  game.pressure=Math.min(100,game.pressure+rechargeRate*dt);
+  game.cooldown=Math.max(0,game.cooldown-dt);
+  const manualAim=clamp(Number(input.aim)||0,-CANNON_MAX_YAW,CANNON_MAX_YAW);
+  const target=assist?aimTarget(game,car,manualAim):null;
+  const desiredSwivel=target?clamp(Math.atan2(target.x-car.x,target.s-car.s)-car.heading,-CANNON_MAX_YAW,CANNON_MAX_YAW):manualAim;
+  game.aimYaw=(game.aimYaw||0)+(desiredSwivel-(game.aimYaw||0))*(1-Math.exp(-18*dt));
+  for(const t of game.trolls){t.flash=Math.max(0,t.flash-dt);if(t.phase==='sleep'&&t.s-car.s<210){t.phase='entering';t.age=0;events.push({type:'troll-warning',troll:t});}
     if(t.phase==='entering'){t.age+=dt;const u=clamp(t.age/1.35,0,1),ease=u*u*(3-2*u);t.x=t.side*(car.roadWidth/2+5||17)+(t.targetX-t.side*(car.roadWidth/2+5||17))*ease;if(u===1)t.phase='active';}
     else if(['clear','bump','passed'].includes(t.phase))t.age+=dt;
   }
-  if(input.fire&&game.cooldown<=0&&game.pressure>=9){let heading=car.heading;const target=assist?aimTarget(game,car):null;if(target)heading=Math.atan2(target.x-car.x,target.s-car.s);
-    const velocity=105+car.speed*.6;game.shots.push({id:++game.nextShot,s:car.s+3,x:car.x,y:2.65+car.air,vs:Math.cos(heading)*velocity,vx:Math.sin(heading)*velocity,vy:0,life:1.6});game.pressure-=9;game.cooldown=.18;game.fired++;events.push({type:'water'});
+  if(input.fire&&game.cooldown<=0&&game.pressure>=8){
+    let heading=car.heading+manualAim;
+    if(target)heading=Math.atan2(target.x-car.x,target.s-car.s);
+    const velocity=128+car.speed*.72;
+    game.shots.push({id:++game.nextShot,s:car.s+3,x:car.x,y:2.65+car.air,vs:Math.cos(heading)*velocity,vx:Math.sin(heading)*velocity,vy:.2,life:1.7});
+    game.pressure-=8;game.cooldown=.14;game.fired++;events.push({type:'water'});
   }
-  for(const p of game.shots){if(p.life<=0)continue;const oldS=p.s,oldX=p.x,oldY=p.y;p.s+=p.vs*dt;p.x+=p.vx*dt;p.vy-=2.5*dt;p.y+=p.vy*dt;p.life-=dt;
-    for(const t of game.trolls){if(!['entering','active'].includes(t.phase)||t.s<oldS-1.5||t.s>p.s+1.5)continue;const u=clamp((t.s-oldS)/(p.s-oldS||1),0,1),x=oldX+(p.x-oldX)*u,y=oldY+(p.y-oldY)*u;
-      if(Math.abs(x-t.x)<2.65&&y>.1&&y<6.2){p.life=0;t.hp--;t.flash=.2;game.hits++;game.effects.push({s:t.s,x:t.x,age:0});events.push({type:'splash',troll:t});if(t.hp<=0){t.phase='clear';t.age=0;game.cleared++;game.combo++;game.bestCombo=Math.max(game.bestCombo,game.combo);const juice=6+Math.min(3,Math.floor(game.combo/3));game.juice+=juice;events.push({type:'troll-cleared',troll:t,juice});}break;}
+  for(const p of game.shots){if(p.life<=0)continue;const oldS=p.s,oldX=p.x,oldY=p.y;p.s+=p.vs*dt;p.x+=p.vx*dt;p.vy-=2.2*dt;p.y+=p.vy*dt;p.life-=dt;
+    for(const t of game.trolls){if(!['entering','active'].includes(t.phase)||t.s<oldS-1.8||t.s>p.s+1.8)continue;const u=clamp((t.s-oldS)/(p.s-oldS||1),0,1),x=oldX+(p.x-oldX)*u,y=oldY+(p.y-oldY)*u;
+      if(Math.abs(x-t.x)<2.95&&y>.1&&y<6.8){p.life=0;t.hp--;t.flash=.22;game.hits++;game.effects.push({s:t.s,x:t.x,age:0});events.push({type:'splash',troll:t});if(t.hp<=0){t.phase='clear';t.age=0;game.cleared++;game.combo++;game.bestCombo=Math.max(game.bestCombo,game.combo);const juice=6+Math.min(3,Math.floor(game.combo/3));game.juice+=juice;events.push({type:'troll-cleared',troll:t,juice});}break;}
     }
   }
   game.shots=game.shots.filter(p=>p.life>0&&p.y>0);game.effects=game.effects.filter(p=>(p.age+=dt)<.7);

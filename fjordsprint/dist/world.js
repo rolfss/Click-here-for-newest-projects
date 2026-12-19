@@ -13,14 +13,46 @@ function box(group,w,h,d,mat,x=0,y=0,z=0){let m=new T.Mesh(new T.BoxGeometry(w,h
 function textTexture(text,bg='#10202e',fg='#e9fff9',w=1024,h=128){let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.fillStyle=fg;ctx.font=`800 ${h*.58}px Bahnschrift,Arial,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,w/2,h*.55);let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;}
 export class World{
  constructor(canvas,track,quality='high'){
-  this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='low'?1:1.6));this.renderer.setSize(innerWidth,innerHeight);this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.12;this.camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.3,9000);this.track=null;this.camTarget=new T.Vector3();this.totalTime=0;this.build(track);this.setQuality(quality);window.addEventListener('resize',()=>this.resize());
+  this.renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;
+  this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;
+  this.camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.3,14000);
+  this.track=null;this.camTarget=new T.Vector3();this.totalTime=0;this.quality=quality;this.envRT=null;
+  this.build(track);this.setQuality(quality);window.addEventListener('resize',()=>this.resize());
  }
  resize(){this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(innerWidth,innerHeight);}
- setQuality(q){this.renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?1:1.6));this.renderer.shadowMap.enabled=q!=='low';}
+ setQuality(q){
+  this.quality=q;
+  const maxDpr=q==='ultra'?2:q==='low'?1:1.75;
+  this.renderer.setPixelRatio(Math.min(devicePixelRatio,maxDpr));
+  this.renderer.setSize(innerWidth,innerHeight);
+  this.renderer.shadowMap.enabled=q!=='low';
+  if(this.sun){
+   const size=q==='ultra'?4096:q==='low'?1024:2048;
+   if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
+  }
+ }
+ buildEnvironment(){
+  if(this.envRT){this.envRT.dispose();this.envRT=null;}
+  const pmrem=new T.PMREMGenerator(this.renderer);
+  const envScene=new T.Scene();
+  const isNight=this.track.config.id==='aurora';
+  const top=new T.Color(isNight?0x11223d:0x3f7fa8);
+  const horizon=new T.Color(this.track.config.sky);
+  const ground=new T.Color(isNight?0x1e2c33:0x4a5f58);
+  const dome=new T.Mesh(new T.SphereGeometry(50,16,12),new T.ShaderMaterial({side:T.BackSide,uniforms:{top:{value:top},horizon:{value:horizon},ground:{value:ground}},vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 top,horizon,ground;varying vec3 vDir;void main(){float y=vDir.y;vec3 c=y>=0.0?mix(horizon,top,pow(y,0.55)):mix(horizon,ground,pow(-y,0.65));gl_FragColor=vec4(c,1.0);}'}));
+  envScene.add(dome);
+  const sunDisc=new T.Mesh(new T.SphereGeometry(3.2,8,8),new T.MeshBasicMaterial({color:isNight?0xcad8ff:0xfff1d6}));
+  sunDisc.position.set(-22,19,-36);envScene.add(sunDisc);
+  this.envRT=pmrem.fromScene(envScene,0.04);
+  this.scene.environment=this.envRT.texture;
+  dome.geometry.dispose();dome.material.dispose();sunDisc.geometry.dispose();sunDisc.material.dispose();pmrem.dispose();
+ }
  disposeScene(){if(!this.scene)return;const geometries=new Set(),materials=new Set(),textures=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m){materials.add(m);if(m.map)textures.add(m.map);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
  build(track){
   this.sun?.shadow?.map?.dispose();this.disposeScene();this.track=track;this.scene=new T.Scene();this.scene.background=new T.Color(track.config.sky);this.scene.fog=new T.FogExp2(track.config.fog,.00038);this.random=rand(138+track.config.id.length*17);this.markers=[];
-  const hemi=new T.HemisphereLight(0xc9e5ff,0x465144,2.4);this.scene.add(hemi);this.sun=new T.DirectionalLight(track.config.sun,3.5);this.sun.position.set(-300,700,-600);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);Object.assign(this.sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:1300});this.sun.shadow.bias=-.0015;this.scene.add(this.sun,this.sun.target);
+  const hemi=new T.HemisphereLight(0xc9e5ff,0x465144,2.1);this.scene.add(hemi);this.sun=new T.DirectionalLight(track.config.sun,3.3);this.sun.position.set(-300,700,-600);this.sun.castShadow=true;const smSize=this.quality==='ultra'?4096:this.quality==='low'?1024:2048;this.sun.shadow.mapSize.set(smSize,smSize);Object.assign(this.sun.shadow.camera,{left:-125,right:125,top:125,bottom:-125,near:1,far:1600});this.sun.shadow.bias=-.0008;this.sun.shadow.normalBias=.035;this.scene.add(this.sun,this.sun.target);
+  this.buildEnvironment();
   this.addSky();this.addTerrain();this.addRoad();this.finishVenue=buildFinishVenue({scene:this.scene,track});this.addScenery();this.living=buildLivingWorld({scene:this.scene,track,terrainGeometry:this.terrainGeometry,seed:830});this.details=buildRoadsideDetails({scene:this.scene,track,terrainGeometry:this.terrainGeometry,seed:1221});this.addMascots();this.car=this.makeCar(false);this.scene.add(this.car);this.ghost=this.makeCar(true);this.ghost.visible=false;this.scene.add(this.ghost);
   const shadowMat=new T.MeshBasicMaterial({color:0x091b22,transparent:true,opacity:.24,depthWrite:false});this.carShadow=new T.Mesh(new T.CircleGeometry(2.4,20),shadowMat);this.carShadow.rotation.x=-Math.PI/2;this.scene.add(this.carShadow);
   this.raceEffects=new RaceEffects(this.scene,this.car,this.renderer.domElement);
@@ -30,11 +62,25 @@ export class World{
   this.cameraInitialized=false;
  }
  addSky(){
-  const dome=new T.Mesh(new T.SphereGeometry(8500,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(this.track.config.id==='aurora'?0x14263f:0x548fab)},bottom:{value:new T.Color(this.track.config.sky)}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying vec3 v;void main(){float h=clamp(normalize(v).y*1.6,0.,1.);gl_FragColor=vec4(mix(bottom,top,h),1.);}'}));dome.position.set(0,0,-1300);this.scene.add(dome);
-  let sun=new T.Mesh(new T.SphereGeometry(70,24,16),new T.MeshBasicMaterial({color:this.track.config.id==='aurora'?0xe5e5ff:0xffecd0,fog:false}));sun.position.set(-2400,2200,-5100);this.scene.add(sun);
-  if(this.track.config.id==='aurora'){
-   const pos=[],cols=[];for(let i=0;i<700;i++){const x=(this.random()-.5)*9000,y=1500+this.random()*3200,z=-3000-this.random()*3500;pos.push(x,y,z);const c=.5+this.random()*.5;cols.push(c,c,c);}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));this.scene.add(new T.Points(g,new T.PointsMaterial({size:4,vertexColors:true,fog:false})));
-   const ag=new T.PlaneGeometry(7200,550,120,12);let a=ag.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i);a.setZ(i,Math.sin(x*.0018)*360);a.setY(i,y+Math.sin(x*.0014)*320);}const am=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,uniforms:{time:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float time;void main(){float a=sin(v.y*3.14159)*(.16+.13*sin(v.x*45.+time*.15));gl_FragColor=vec4(mix(vec3(.1,.85,.65),vec3(.5,.25,.85),v.y),a);}'});this.aurora=new T.Mesh(ag,am);this.aurora.position.set(0,1400,-4700);this.scene.add(this.aurora);
+  const isNight=this.track.config.id==='aurora';
+  const sunDir=new T.Vector3(-0.38,0.34,-0.86).normalize();
+  const dome=new T.Mesh(new T.SphereGeometry(12000,32,20),new T.ShaderMaterial({
+   side:T.BackSide,depthWrite:false,
+   uniforms:{
+    top:{value:new T.Color(isNight?0x0f1f38:0x3f7fa8)},
+    bottom:{value:new T.Color(this.track.config.sky)},
+    sunColor:{value:new T.Color(isNight?0xdce6ff:0xffe4b3)},
+    sunDir:{value:sunDir},
+    time:{value:0},
+   },
+   vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform vec3 top,bottom,sunColor,sunDir;uniform float time;varying vec3 v;void main(){vec3 d=normalize(v);float h=clamp(d.y*1.45,0.,1.);vec3 sky=mix(bottom,top,pow(h,0.72));float sunAmt=max(dot(d,sunDir),0.);sky+=sunColor*(pow(sunAmt,12.)*0.26+pow(sunAmt,180.)*0.85);if(d.y>0.03){vec2 cuv=d.xz/(d.y+0.18)*1.3+vec2(time*0.008,time*0.003);float cl=smoothstep(0.42,0.82,sin(cuv.x*2.1)*0.5+sin(cuv.y*2.9+cuv.x*0.9)*0.3+sin(cuv.x*5.2-cuv.y*4.1)*0.2);sky=mix(sky,mix(sunColor,vec3(1.0),0.65),cl*smoothstep(0.03,0.22,d.y)*0.22);}gl_FragColor=vec4(sky,1.);}'
+  }));
+  dome.position.set(0,0,-2200);this.skyDome=dome;this.scene.add(dome);
+  let sun=new T.Mesh(new T.SphereGeometry(95,24,16),new T.MeshBasicMaterial({color:isNight?0xe5e5ff:0xfff1d4,fog:false}));sun.position.set(-3400,2950,-7400);this.scene.add(sun);
+  if(isNight){
+   const pos=[],cols=[];for(let i=0;i<900;i++){const x=(this.random()-.5)*12000,y=1800+this.random()*3800,z=-3500-this.random()*5500;pos.push(x,y,z);const c=.5+this.random()*.5;cols.push(c,c,c);}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));this.scene.add(new T.Points(g,new T.PointsMaterial({size:4.5,vertexColors:true,fog:false})));
+   const ag=new T.PlaneGeometry(9800,720,120,12);let a=ag.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i);a.setZ(i,Math.sin(x*.0015)*460);a.setY(i,y+Math.sin(x*.0011)*380);}const am=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,uniforms:{time:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float time;void main(){float a=sin(v.y*3.14159)*(.20+.16*sin(v.x*42.+time*.22));gl_FragColor=vec4(mix(vec3(.08,.92,.68),vec3(.52,.28,.92),v.y),a);}'});this.aurora=new T.Mesh(ag,am);this.aurora.position.set(0,1700,-6800);this.scene.add(this.aurora);
   }else this.aurora=null;
  }
  terrainHeight(x,z){
@@ -48,9 +94,23 @@ export class World{
   const len=-Math.min(...this.track.config.points.map(p=>p[2]))+1600;
   const geo=new T.PlaneGeometry(6000,len,170,Math.round(len/32));geo.rotateX(-Math.PI/2);geo.translate(100,0,-len/2+650);const a=geo.attributes.position,colors=[],base=new T.Color(this.track.config.ground),rock=new T.Color(0x727e80),snow=new T.Color(0xe2ecec);
   for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),y=this.terrainHeight(x,z);a.setY(i,y);let c=base.clone();if(y>280)c.lerp(rock,clamp((y-280)/100,0,.85));if(y>420)c.lerp(snow,clamp((y-420)/110,0,1));c.multiplyScalar(.86+this.random()*.22);colors.push(c.r,c.g,c.b);}carveRoadClearance(geo,this.track);this.terrainGeometry=geo;geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));const terrain=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));terrain.receiveShadow=true;this.scene.add(terrain);
-  const waterGeo=new T.PlaneGeometry(13000,13000,1,1);waterGeo.rotateX(-Math.PI/2);this.water=new T.Mesh(waterGeo,new T.MeshStandardMaterial({color:this.track.config.id==='aurora'?0x1d4e68:0x397e94,metalness:.36,roughness:.28,transparent:true,opacity:.94}));this.water.position.set(-1000,-3,-1700);this.scene.add(this.water);
+  const isNight=this.track.config.id==='aurora';
+  const waterGeo=new T.PlaneGeometry(20000,20000,1,1);waterGeo.rotateX(-Math.PI/2);
+  const waterMat=new T.ShaderMaterial({
+   transparent:true,
+   uniforms:{
+    time:{value:0},
+    deepColor:{value:new T.Color(isNight?0x0d2840:0x1b526d)},
+    shallowColor:{value:new T.Color(isNight?0x225a7a:0x3f8fa6)},
+    sunColor:{value:new T.Color(isNight?0xcad8ff:0xffe9c2)},
+    sunDir:{value:new T.Vector3(-0.38,0.34,-0.86).normalize()},
+   },
+   vertexShader:'varying vec3 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);vWorld=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}',
+   fragmentShader:'uniform float time;uniform vec3 deepColor,shallowColor,sunColor,sunDir;varying vec3 vWorld;void main(){vec3 V=normalize(cameraPosition-vWorld);float w1=sin(vWorld.x*0.035+time*0.9+vWorld.z*0.02);float w2=cos(vWorld.z*0.048-time*0.75+vWorld.x*0.018);vec3 N=normalize(vec3(w1*0.045,1.0,w2*0.045));float fres=pow(1.0-max(dot(N,V),0.0),3.2);vec3 col=mix(deepColor,shallowColor,0.35+0.25*sin(vWorld.x*0.01+vWorld.z*0.01));col=mix(col,sunColor*0.85,fres*0.42);vec3 H=normalize(sunDir+V);float spec=pow(max(dot(N,H),0.0),90.0)*0.75;col+=sunColor*spec;gl_FragColor=vec4(col,0.93);}'
+  });
+  this.water=new T.Mesh(waterGeo,waterMat);this.water.position.set(-1400,-3,-2900);this.scene.add(this.water);
   // A separate western wall makes the water read as a fjord rather than an open ocean.
-  for(let i=0;i<34;i++){const x=i<17?-1700-this.random()*1100:950+this.random()*1700,z=650-this.random()*(len+1400),h=350+this.random()*1050;const radius=320+this.random()*650;if(this.track.distanceToRoad(x,z)>radius+h*.10+90)this.mountain(x,z,h,radius);}
+  for(let i=0;i<50;i++){const x=i<25?-2200-this.random()*1400:1350+this.random()*2200,z=900-this.random()*(len+2200),h=420+this.random()*1250;const radius=380+this.random()*780;if(this.track.distanceToRoad(x,z)>radius+h*.10+110)this.mountain(x,z,h,radius);}
  }
  mountain(x,z,h,r){
   const geometry=new T.ConeGeometry(r,h,7,6);
@@ -101,7 +161,7 @@ export class World{
   // A tall waterfall on the western cliffs, visible on the climbing leg.
   const wf=this.track.at(this.track.length*.40),wp=wf.p.clone().addScaledVector(wf.r,-115);let fall=new T.Mesh(new T.PlaneGeometry(10,105),new T.MeshStandardMaterial({color:0xd5eeea,transparent:true,opacity:.63,roughness:.18,side:T.DoubleSide}));fall.position.set(wp.x,Math.max(55,wp.y-35),wp.z);fall.rotation.y=-wf.yaw;this.scene.add(fall);
  }
- makeCar(ghost){let g=new T.Group();const teal=material(ghost?0xb3cbff:0x82eee0,{metalness:.36,roughness:.3,transparent:ghost,opacity:ghost?.30:1}),dark=material(0x152934,{metalness:.55,roughness:.25,transparent:ghost,opacity:ghost?.20:1}),glass=material(0x26586c,{metalness:.8,roughness:.13,transparent:ghost,opacity:ghost?.2:1}),red=material(0xff7055,{emissive:0xff3421,emissiveIntensity:.6,transparent:ghost,opacity:ghost?.3:1});
+ makeCar(ghost){let g=new T.Group();const teal=ghost?material(0xb3cbff,{metalness:.36,roughness:.3,transparent:true,opacity:.30}):new T.MeshPhysicalMaterial({color:0x82eee0,metalness:.38,roughness:.22,clearcoat:1.0,clearcoatRoughness:.09,envMapIntensity:1.15}),dark=material(0x152934,{metalness:.62,roughness:.22,transparent:ghost,opacity:ghost?.20:1}),glass=material(0x1e4c62,{metalness:.88,roughness:.08,transparent:ghost,opacity:ghost?.2:1}),red=material(0xff7055,{emissive:0xff3421,emissiveIntensity:.6,transparent:ghost,opacity:ghost?.3:1});
   g.userData.paint=teal;g.userData.rearLight=red;box(g,2.8,.7,4.7,teal,0,.8,0);box(g,2.5,.2,5,dark,0,.47,0);box(g,2.3,.52,1.8,glass,0,1.38,-.15);box(g,2.4,.12,1.6,teal,0,1.69,0);box(g,.42,.045,4.72,dark,0,1.17,0);box(g,3.2,.16,.75,dark,0,1.55,2.05);for(let x of [-1,1])box(g,.15,.75,.18,dark,x,1.18,2.05);
   const tire=material(0x111d25,{roughness:.88,transparent:ghost,opacity:ghost?.22:1}),hub=material(0xb9d3cf,{metalness:.8,roughness:.3,transparent:ghost,opacity:ghost?.22:1});g.userData.wheels=[];for(let x of [-1.45,1.45])for(let z of [-1.48,1.55]){let w=new T.Group(),mesh=new T.Mesh(new T.CylinderGeometry(.58,.58,.44,16),tire);mesh.rotation.z=Math.PI/2;w.add(mesh);let h=new T.Mesh(new T.CylinderGeometry(.31,.31,.455,8),hub);h.rotation.z=Math.PI/2;w.add(h);w.position.set(x,.58,z);g.add(w);g.userData.wheels.push(w);}
   const light=material(0xfaffde,{emissive:0xf1ffd9,emissiveIntensity:1.5,transparent:ghost,opacity:ghost?.2:1});for(let x of [-.95,.95]){box(g,.65,.17,.08,light,x,.9,-2.39);box(g,.55,.12,.08,red,x,.93,2.38);}let badge=new T.Mesh(new T.PlaneGeometry(.78,.62),new T.MeshBasicMaterial({map:textTexture('07','#153441','#ddfff1',128,128),transparent:ghost,opacity:ghost?.25:1}));badge.rotation.x=-Math.PI/2;badge.position.set(0,1.18,-1.6);g.add(badge);if(ghost)g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.material.depthWrite=false;}});return g;

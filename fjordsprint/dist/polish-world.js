@@ -109,12 +109,11 @@ export class World extends RallyWorld{
  }
  makeCar(ghost){const car=super.makeCar(ghost);car.traverse(obj=>{const p=obj.geometry?.parameters;if(obj.geometry?.type==='BoxGeometry'&&p.width>=.5&&p.height>=.12){const old=obj.geometry;obj.geometry=bevelBox(p.width,p.height,p.depth);old.dispose();}});return car;}
  build(track){
-  super.build(track);this.renderer.toneMappingExposure=1.06;this.sun.intensity=2.5;this.sun.shadow.normalBias=.035;
-  for(const light of this.scene.children)if(light.isHemisphereLight){light.intensity=2.25;light.color.set(0xd9e9ed);light.groundColor.set(0x667761);}
+  super.build(track);this.renderer.toneMappingExposure=1.06;this.sun.intensity=2.6;this.sun.shadow.normalBias=.032;
+  for(const light of this.scene.children)if(light.isHemisphereLight){light.intensity=2.05;light.color.set(0xd9e9ed);light.groundColor.set(0x667761);}
   const terrain=this.scene.children.find(o=>o.geometry===this.terrainGeometry);if(terrain)colorTerrain(terrain,track.config.id);
-  this.water.material.roughness=.55;this.water.material.metalness=.12;
   this.carShadow.geometry.dispose();this.carShadow.geometry=new T.PlaneGeometry(6.7,9);this.carShadow.material.map=softShadow();this.carShadow.material.color.set(0xffffff);this.carShadow.material.needsUpdate=true;
-  for(const obj of [this.car,this.ghost])if(obj.userData.paint){obj.userData.paint.roughness=.46;obj.userData.paint.metalness=.2;}
+  for(const obj of [this.car,this.ghost])if(obj.userData.paint){obj.userData.paint.roughness=.24;obj.userData.paint.metalness=.35;}
   this._padLastS=null;
  }
  render(state,dt,mode,options={}){

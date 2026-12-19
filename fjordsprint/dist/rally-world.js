@@ -21,6 +21,20 @@ function makeRocket(car){const root=new T.Group(),paper=mat(0xeee4c6),red=mat(0x
 class RallyScene{
  constructor(world){this.world=world;this.root=new T.Group();world.scene.add(this.root);this.trolls=Array.from({length:12},(_,i)=>{const t=makeTroll(EXCUSES[(i+['fjord','pass','aurora'].indexOf(world.track.config.id)*5)%EXCUSES.length],i);t.visible=false;this.root.add(t);return t;});this.cannon=makeCannon(world.car);this.rocket=makeRocket(world.car);
  this.droplets=new T.InstancedMesh(new T.SphereGeometry(.18,7,5),new T.MeshBasicMaterial({color:0x7aedff,transparent:true,opacity:.92}),160);this.droplets.frustumCulled=false;this.droplets.instanceMatrix.setUsage(T.DynamicDrawUsage);world.scene.add(this.droplets);this.dummy=new T.Object3D();this.lastShot=0;this.recoil=0;
+ // Golden Archive Capsules (Fjord Events risk-reward pickups)
+ this.capsuleGroup=new T.Group();world.scene.add(this.capsuleGroup);
+ const capGold=new T.MeshPhysicalMaterial({color:0xffd466,emissive:0xffa629,emissiveIntensity:.55,metalness:.85,roughness:.18,clearcoat:1});
+ const capRingMat=new T.MeshBasicMaterial({color:0xffeaa3,transparent:true,opacity:.72,side:T.DoubleSide,depthWrite:false});
+ this.capsuleMeshes=Array.from({length:12},()=>{
+  const g=new T.Group();
+  const core=new T.Mesh(new T.OctahedronGeometry(1.55,0),capGold);core.castShadow=true;g.add(core);
+  const ring=new T.Mesh(new T.RingGeometry(2.3,2.75,24),capRingMat);ring.rotation.x=-Math.PI/2;ring.position.y=-1.2;g.add(ring);
+  g.visible=false;this.capsuleGroup.add(g);return g;
+ });
+ // Wind streak particles for Tailwind / Crosswind gusts
+ this.windStreaks=new T.InstancedMesh(new T.BoxGeometry(.09,.09,5.5),new T.MeshBasicMaterial({color:0xd8f6ff,transparent:true,opacity:.45,depthWrite:false}),48);
+ this.windStreaks.frustumCulled=false;this.windStreaks.instanceMatrix.setUsage(T.DynamicDrawUsage);world.scene.add(this.windStreaks);
+ this.windSeeds=Array.from({length:48},(_,i)=>({x:((i*37)%100)/100-.5,y:((i*53)%100)/100,z:((i*71)%100)/100}));
  const geo=new T.BufferGeometry(),positions=[];let seed=517;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const end=world.track.position(world.track.length+50);
  for(let i=0;i<1400;i++)positions.push(end.x+(rand()-.5)*5000,end.y+200+rand()*3500,end.z+(rand()-.5)*5000);geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));this.stars=new T.Points(geo,new T.PointsMaterial({color:0xffedc7,size:4,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,fog:false}));world.scene.add(this.stars);
  this.space=new T.Group();this.space.visible=false;world.scene.add(this.space);this.papers=[];
@@ -32,8 +46,47 @@ class RallyScene{
  this.rocket.visible=flight;this.rocket.position.x=flight?Math.max(0,1-age/.9)*12:0;this.rocket.userData.flame.visible=flight&&age>1.65&&age<11.8;this.rocket.userData.flame.scale.set(1,1,options.motion===false?1:1+Math.sin(age*23)*.1);this.space.visible=flight;
  const fade=flight?clamp((state.air-55)/450,0,1):0;w.scene.background.copy(this.skyStart).lerp(this.night,fade);w.scene.fog.color.copy(this.fogStart).lerp(this.night,fade);w.scene.fog.density=.00038+fade*.0026;this.stars.material.opacity=fade;if(this.dome){this.dome.material.uniforms.top.value.copy(this.domeTop).lerp(this.night,fade);this.dome.material.uniforms.bottom.value.copy(this.domeBottom).lerp(this.night,fade);}
  for(const p of this.papers){if(options.motion!==false)p.rotation.z+=dt*.15;}
- const target=game?aimTarget(game,state):null;this.cannon.userData.swivel.rotation.y=target?-clamp(Math.atan2(target.x-state.x,target.s-state.s)-state.heading,-.25,.25):0;
- if(game&&game.nextShot!==this.lastShot){this.lastShot=game.nextShot;this.recoil=.12;}this.recoil=Math.max(0,this.recoil-dt);this.cannon.userData.barrel.position.z=-1.1+this.recoil;
+ const target=game?aimTarget(game,state,options?.aim||0):null;
+ const aimYaw=game&&Number.isFinite(game.aimYaw)?game.aimYaw:(target?-clamp(Math.atan2(target.x-state.x,target.s-state.s)-state.heading,-.68,.68):-(options?.aim||0));
+ // Smooth 360-feel turret swivel (±39°) and subtle pitch tracking on water cannon
+ const swivelObj=this.cannon.userData.swivel;
+ swivelObj.rotation.y=-aimYaw;
+ const targetPitch=target?clamp(Math.atan2(2.6-(2.4+state.air),Math.max(8,target.s-state.s)),-.18,.28):0;
+ this.cannon.userData.barrel.rotation.x=Math.PI/2-targetPitch;
+ if(game&&game.nextShot!==this.lastShot){this.lastShot=game.nextShot;this.recoil=.18;}this.recoil=Math.max(0,this.recoil-dt*1.4);this.cannon.userData.barrel.position.z=-1.1+this.recoil;
+ // Update Golden Archive Capsules
+ const fjord=options?.fjord;
+ for(let i=0;i<this.capsuleMeshes.length;i++){
+  const mesh=this.capsuleMeshes[i],cap=fjord?.capsules?.[i];
+  const show=!!cap&&!cap.collected&&!flight&&['race','quiz','countdown'].includes(mode)&&cap.s-state.s>-25&&cap.s-state.s<320;
+  mesh.visible=show;
+  if(show){
+   mesh.position.copy(w.track.position(cap.s,cap.x,2.6+Math.sin(w.totalTime*3.2+i)*.55));
+   mesh.children[0].rotation.y=w.totalTime*2.4+i;
+   mesh.children[0].rotation.x=Math.sin(w.totalTime*1.8+i)*.25;
+   mesh.children[1].rotation.z=w.totalTime*1.2;
+  }
+ }
+ // Update Wind Streak particles during Tailwind / Crosswind events
+ const wind=fjord?.activeWind;
+ let wn=0;
+ if(wind&&!flight&&['race','quiz'].includes(mode)){
+  this.windStreaks.material.color.set(wind.kind==='tailwind'?0x8bf5ff:0xffe29a);
+  this.windStreaks.material.opacity=.48*Math.min(1,wind.left);
+  const fCar=w.track.at(state.s);
+  for(const sd of this.windSeeds){
+   const cycle=(sd.z+w.totalTime*(wind.kind==='tailwind'?2.1:1.25))%1;
+   const sideShift=wind.kind==='crosswind'?(wind.dir*(cycle*24-12)):0;
+   const backOff=wind.kind==='tailwind'?(40-cycle*56):18-sd.z*24;
+   this.dummy.position.copy(fCar.p).addScaledVector(fCar.t,backOff).addScaledVector(fCar.r,sd.x*42+sideShift);
+   this.dummy.position.y+=2+sd.y*12;
+   this.dummy.rotation.set(0,-fCar.yaw+(wind.kind==='crosswind'?wind.dir*1.1:0),0);
+   this.dummy.scale.set(1,1,wind.kind==='tailwind'?1.6:1.0);
+   this.dummy.updateMatrix();this.windStreaks.setMatrixAt(wn++,this.dummy.matrix);
+  }
+ }
+ this.dummy.scale.setScalar(0);this.dummy.updateMatrix();while(wn<48)this.windStreaks.setMatrixAt(wn++,this.dummy.matrix);
+ this.windStreaks.instanceMatrix.needsUpdate=true;
  for(let i=0;i<this.trolls.length;i++){const root=this.trolls[i],t=game?.trolls[i];root.visible=!!t&&!flight&&['race','quiz','paused','countdown'].includes(mode)&&t.phase!=='sleep'&&t.s-state.s<210&&state.s-t.s<30&&!(['clear','bump','passed'].includes(t.phase)&&t.age>1.2);if(!root.visible)continue;
  const resolved=['clear','bump','passed'].includes(t.phase),u=resolved?clamp(t.age/1.2,0,1):0;root.position.copy(w.track.position(t.s,t.x,resolved?u*8:0));root.rotation.set(0,-w.track.at(t.s).yaw,resolved?u*1.3:Math.sin((game.time+i)*5)*.045);root.scale.setScalar(resolved?Math.max(.01,1-u):1);root.userData.tag.visible=!resolved;const distance=Math.max(20,t.s-state.s),scale=clamp(distance/60,.85,1.55);root.userData.tag.scale.set(16*scale,4*scale,1);root.userData.skin.color.copy(root.userData.base).lerp(new T.Color(0x9befff),t.flash>0?.85:0);
  }
@@ -44,7 +97,7 @@ class RallyScene{
 }
 export class World extends BaseWorld{
  build(track){super.build(track);this.rally=new RallyScene(this);this.hospitals=new HospitalWorld(this);this.driftTilt=0;}
- placeCar(obj,state){const f=super.placeCar(obj,state);if(state.flightPitch!==undefined)obj.rotation.x=state.flightPitch;else{obj.rotation.x+=state.pitch||0;obj.rotation.z+=clamp(state.roll||0,-.14,.14);obj.position.y-=state.suspension||0;}return f;}
+ placeCar(obj,state){const f=super.placeCar(obj,state);if(state.flightPitch!==undefined)obj.rotation.x=state.flightPitch;else{obj.rotation.x+=state.pitch||0;obj.rotation.z+=clamp(state.roll||0,-.18,.18);obj.position.y-=(state.suspension||0)-(state.roadRipple||0);}return f;}
  render(state,dt,mode,options={}){
   this.totalTime+=dt;this.living.update(this.totalTime,state.s);this.details.update(this.totalTime,state.s);this.updateMascots(state,mode,options.encounters||[]);
   const menu=mode==='menu',flight=['finish','results'].includes(mode),f=this.placeCar(this.car,options.motion===false?{...state,stagger:0,roll:0,pitch:0}:state),speed=state.speed||0;
@@ -77,6 +130,10 @@ export class World extends BaseWorld{
   const fov=62+speedFraming*9+boostFraming*6;
   this.camera.fov=options.motion===false?62:T.MathUtils.lerp(this.camera.fov,fov,1-Math.exp(-dt*(boostFraming?9:5)));
   this.camera.updateProjectionMatrix();
-  const texel=180/this.sun.shadow.mapSize.x;this.lightAnchor.copy(this.car.position);const rx=this.lightAnchor.dot(this.lightRight),uy=this.lightAnchor.dot(this.lightUp);this.lightAnchor.addScaledVector(this.lightRight,Math.round(rx/texel)*texel-rx).addScaledVector(this.lightUp,Math.round(uy/texel)*texel-uy);this.sun.position.copy(this.lightAnchor).add(this.lightOffset);this.sun.target.position.copy(this.lightAnchor);if(this.aurora)this.aurora.material.uniforms.time.value=this.totalTime;this.renderer.render(this.scene,this.camera);
+  const texel=250/this.sun.shadow.mapSize.x;this.lightAnchor.copy(this.car.position);const rx=this.lightAnchor.dot(this.lightRight),uy=this.lightAnchor.dot(this.lightUp);this.lightAnchor.addScaledVector(this.lightRight,Math.round(rx/texel)*texel-rx).addScaledVector(this.lightUp,Math.round(uy/texel)*texel-uy);this.sun.position.copy(this.lightAnchor).add(this.lightOffset);this.sun.target.position.copy(this.lightAnchor);
+  if(this.aurora)this.aurora.material.uniforms.time.value=this.totalTime;
+  if(this.skyDome?.material?.uniforms?.time)this.skyDome.material.uniforms.time.value=this.totalTime;
+  if(this.water?.material?.uniforms?.time)this.water.material.uniforms.time.value=this.totalTime;
+  this.renderer.render(this.scene,this.camera);
  }
 }

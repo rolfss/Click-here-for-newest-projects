@@ -62,7 +62,7 @@ def exercise(page,label,touch):
  assert page.evaluate('__qa.world.renderer.info.render.calls')>0
  assert page.evaluate('__qa.world.car.userData.brandDecals')==4
  assert page.locator('#partner-badge img').evaluate('(img)=>img.complete&&img.naturalWidth===1246')
- click_menu(page,'#hospitals-btn');assert page.locator('.hospital-directory li').count()==44
+ click_menu(page,'#hospitals-btn');assert page.locator('.hospital-directory li').count()==9
  assert page.locator('[data-tour]').count()==3
  shot(page,label+'-directory');page.click('#close-modal');shot(page,label+'-menu')
  page.evaluate("__qa.world.setQuality('low')")
@@ -106,8 +106,8 @@ def exercise(page,label,touch):
   assert page.evaluate('__qa.world.car.userData.brandDecals')==4
   assert page.evaluate('__qa.checkTerrain()')>0
   campuses.extend(page.evaluate('__qa.inspectCampuses()'))
-  page.evaluate('__qa.previewCampus(3)');page.wait_for_timeout(250);shot(page,f'{label}-hospitals-{i+1}')
- assert len(campuses)==44
+  page.evaluate('__qa.previewCampus(Math.min(1,__qa.world.hospitals.items.length-1))');page.wait_for_timeout(250);shot(page,f'{label}-hospitals-{i+1}')
+ assert len(campuses)==9
  assert all(h['visible'] for h in campuses),[h for h in campuses if not h['visible']]
  page.evaluate('__qa.toMenu()');click_menu(page,'#hospitals-btn');page.click('[data-tour="0"]');wait(page,"__qa.mode==='race'")
  assert page.evaluate('__qa.raceSettings.sightseeing')
