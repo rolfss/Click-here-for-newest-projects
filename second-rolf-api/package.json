@@ -10,7 +10,7 @@
     "local": "node local/connector.mjs",
     "doctor": "node local/doctor.mjs"
   },
-  "dependencies": { "ws": "^8.18.3" },
+  "dependencies": { "ws": "^8.23.2" },
   "overrides": { "workerd": "1.20260911.1" },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.22.0",
