@@ -61,7 +61,8 @@ def exercise(page,label,touch):
  page.goto(url,wait_until='networkidle');page.wait_for_selector('#menu:not(.hidden)',timeout=60000)
  assert page.evaluate('__qa.world.renderer.info.render.calls')>0
  assert page.evaluate('__qa.world.car.userData.brandDecals')==4
- assert page.locator('#partner-badge img').evaluate('(img)=>img.complete&&img.naturalWidth===1246')
+ assert page.locator('#partner-badge img[alt="Sykehuspartner"]').evaluate('(img)=>img.complete&&img.naturalWidth===1246')
+ assert page.locator('#partner-badge img[alt="Oslo universitetssykehus"]').evaluate('(img)=>img.complete&&img.naturalWidth>0')
  click_menu(page,'#hospitals-btn');assert page.locator('.hospital-directory li').count()==9
  assert page.locator('[data-tour]').count()==3
  shot(page,label+'-directory');page.click('#close-modal');shot(page,label+'-menu')
