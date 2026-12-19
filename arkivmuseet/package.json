@@ -31,6 +31,6 @@
     "three-bvh-csg": "0.0.18",
     "tweakpane": "4.0.5",
     "typescript": "5.9.3",
-    "vite": "8.2.2"
+    "vite": "8.2.6"
   }
 }
