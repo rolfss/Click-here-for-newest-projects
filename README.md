@@ -10,6 +10,8 @@ At **Sykehuspartner HF**, I help manage Public 360 for approximately **11,000 us
 
 ## Selected projects
 
+- **[Kaloriteller](https://rolfss.github.io/kaloriteller_nettleser_og_android_app/)** ([source](https://github.com/rolfss/kaloriteller_nettleser_og_android_app)) — privacy-first local calorie logger (React, TypeScript, IndexedDB, PWA, Capacitor Android).
+- **[BibliotekHjelp](https://bibliotekhjelp.rolfsselas.chatgpt.site/)** ([source](https://github.com/rolfss/BibliotekHjelp)) — self-service portal for Norwegian public libraries (Cloudflare Workers, D1, R2, QR).
 - **[Noark 5 Assistant](https://rolfss.github.io/Click-here-for-newest-projects/noark-assistent/)** — source-based guidance for Norwegian records-management requirements.
 - **[MetaReady](https://rolfss.github.io/Click-here-for-newest-projects/metaready/)** — information governance and AI-readiness assessment.
 - **[Archive Assist](https://rolfss.github.io/Click-here-for-newest-projects/archive-assist/)** — document analysis, title suggestions and metadata exports.

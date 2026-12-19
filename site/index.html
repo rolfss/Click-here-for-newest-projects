@@ -9,7 +9,7 @@
   <title>Rolf Selås | Application Management &amp; Information Governance</title>
   <link rel="stylesheet" href="./styles.css">
   <style>
-    .hero { padding: clamp(3.2rem, 7vw, 6rem) 0 2.6rem; }
+    .hero { padding: clamp(3.2rem, 7vw, 5.5rem) 0 2.6rem; }
     .hero h1 { font-size: clamp(3rem, 7vw, 5.8rem); margin-bottom: .6rem; }
     .hero-role { max-width: 920px; margin: 0 0 1.2rem; color: var(--navy); font-size: clamp(1.4rem, 3vw, 2.3rem); font-weight: 720; line-height: 1.2; letter-spacing: -.03em; }
     .hero-copy { max-width: 860px; }
@@ -34,36 +34,36 @@
     .portfolio-head { max-width: var(--max); margin: 0 auto 1.4rem; }
     .portfolio-head h2 { margin-bottom: .65rem; color: var(--navy); font-size: clamp(2rem, 4vw, 3.4rem); }
     .portfolio-head p { max-width: 800px; color: var(--muted); }
+    .filter-bar { max-width: var(--max); margin: 1.25rem auto 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .filter-pill { min-height: 40px; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--navy); font: inherit; font-size: .78rem; font-weight: 750; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+    .filter-pill:hover { border-color: var(--teal); color: var(--teal-dark); }
+    .filter-pill.is-active { border-color: var(--navy); background: var(--navy); color: white; }
+    .filter-status { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 650; }
     .project-grid { margin-bottom: 1.5rem; }
-    .project-card { min-height: 270px; }
-    .project-card .card-top { margin-bottom: 1.4rem; }
-    .project-card h2 { font-size: clamp(1.45rem, 2.2vw, 2rem); }
-    .project-card .actions { margin-top: auto; margin-bottom: 0; }
-    .more-projects { max-width: var(--max); margin: 1rem auto 0; color: var(--muted); font-size: .9rem; }
-    .more-projects a { color: var(--teal-dark); font-weight: 750; text-underline-offset: 3px; }
+    .project-card { min-height: 295px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .project-card:hover { transform: translateY(-3px); border-color: #aebcb5; box-shadow: 0 14px 34px rgba(11, 37, 49, .08); }
+    .project-card[hidden] { display: none; }
+    .project-card .card-top { margin-bottom: 1.2rem; }
+    .project-card h2 { font-size: clamp(1.4rem, 2.1vw, 1.9rem); margin-bottom: .75rem; }
+    .project-card .actions { margin-top: auto; margin-bottom: 0; justify-content: space-between; }
+    .flagship-card { border-color: #b7d3cd; background: linear-gradient(180deg, #ffffff 0%, #f4faf8 100%); }
     .second-rolf-spotlight { margin: 0 auto 1.5rem; }
     .second-rolf-spotlight h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
-    @media (max-width: 850px) {
-      .cv-layout { grid-template-columns: 1fr; }
-      .cv-side { padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
-      .site-header nav { flex-wrap: wrap; justify-content: flex-end; gap: .7rem; }
-    }
-    @media (max-width: 760px) {
-      .site-header nav a { display: inline !important; }
-      .site-header nav a:nth-child(3) { display: none !important; }
-    }
-    @media (max-width: 420px) {
-      .site-header { align-items: flex-start; }
-      .site-header nav { gap: .6rem; }
-      .site-header nav a { font-size: .73rem; }
-      .site-header nav a:nth-child(2) { display: none !important; }
-    }
-
     .earlier-career { margin-top: -2.4rem; }
     .earlier-positions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.2rem 1.6rem; margin:0; padding:0; list-style:none; }
     .earlier-positions li { padding:.6rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:.86rem; line-height:1.5; }
     .earlier-positions strong { color:var(--navy); font-weight:750; }
-    @media(max-width:760px) { .earlier-positions { grid-template-columns:1fr; } }
+    @media (max-width: 850px) {
+      .cv-layout { grid-template-columns: 1fr; }
+      .cv-side { padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 760px) {
+      .site-header { flex-wrap: wrap; gap: .75rem 1rem; }
+      .site-header nav { flex-wrap: wrap; gap: .55rem .95rem; }
+      .site-header nav a { display: inline !important; }
+      .earlier-positions { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -148,7 +148,6 @@
       </div>
     </section>
 
-
     <section class="cv-panel earlier-career" id="earlier-experience" aria-labelledby="earlier-experience-heading">
       <h2 id="earlier-experience-heading">Earlier positions</h2>
       <ul class="earlier-positions">
@@ -168,7 +167,7 @@
     <section class="portfolio-head" id="projects" aria-labelledby="projects-heading">
       <p class="eyebrow">Selected work</p>
       <h2 id="projects-heading">Digital projects</h2>
-      <p>Practical prototypes in records management, information quality and interactive learning. These projects are independent experiments, not products of my employer.</p>
+      <p>Working tools, public-service prototypes, AI assistants and interactive learning games. All projects are independent experiments, not products of my employer.</p>
     </section>
 
     <section class="second-rolf-spotlight" aria-labelledby="second-rolf-title">
@@ -183,56 +182,132 @@
       </div>
     </section>
 
+    <div class="filter-bar" role="region" aria-label="Filter projects by category">
+      <div class="filter-pills" role="group" aria-label="Project categories">
+        <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All (12)</button>
+        <button type="button" class="filter-pill" data-filter="ai" aria-pressed="false">AI &amp; Governance</button>
+        <button type="button" class="filter-pill" data-filter="apps" aria-pressed="false">Standalone Apps</button>
+        <button type="button" class="filter-pill" data-filter="games" aria-pressed="false">Interactive &amp; 3D</button>
+      </div>
+      <p id="filter-status" class="filter-status" role="status" aria-live="polite">Showing 12 projects</p>
+    </div>
+
     <section class="project-grid" aria-label="Selected portfolio projects">
-      <article class="project-card">
+      <article class="project-card" data-category="ai">
         <div class="card-top"><span class="card-index">01</span><span class="label">AI · Search</span></div>
         <h2>Noark 5 Assistant</h2>
         <p>Source-based search and guidance for Norwegian records-management requirements, with traceable references.</p>
-        <div class="actions"><a class="button button-dark" href="./noark-assistent/">Open project →</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./noark-assistent/">Open project →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/noark-assistent" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card">
+      <article class="project-card" data-category="ai">
         <div class="card-top"><span class="card-index">02</span><span class="label">Information governance</span></div>
         <h2>MetaReady</h2>
         <p>Information-quality assessment across metadata, ownership, provenance, sensitivity and AI readiness.</p>
-        <div class="actions"><a class="button button-dark" href="./metaready/">Open project →</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./metaready/">Open project →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/metaready" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card">
+      <article class="project-card" data-category="ai">
         <div class="card-top"><span class="card-index">03</span><span class="label">Document workflows</span></div>
         <h2>Archive Assist</h2>
-        <p>Document analysis and editable title suggestions with metadata exports and a review trail.</p>
-        <div class="actions"><a class="button button-dark" href="./archive-assist/">Open project →</a></div>
+        <p>Document analysis and editable title suggestions with metadata exports and a human review trail.</p>
+        <div class="actions">
+          <a class="button button-dark" href="./archive-assist/">Open project →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/archive-assist" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card">
-        <div class="card-top"><span class="card-index">04</span><span class="label">Interactive learning</span></div>
+      <article class="project-card flagship-card" data-category="apps">
+        <div class="card-top"><span class="card-index">04</span><span class="label">PWA · Android</span></div>
+        <h2>Kaloriteller</h2>
+        <p>Privacy-first local calorie logger that learns only explicit user calorie rules—zero guessing, offline PWA and Capacitor Android.</p>
+        <div class="actions">
+          <a class="button button-dark" href="https://rolfss.github.io/kaloriteller_nettleser_og_android_app/" rel="noreferrer">Open live app ↗</a>
+          <a class="text-action" href="https://github.com/rolfss/kaloriteller_nettleser_og_android_app" rel="noreferrer">Source ↗</a>
+        </div>
+      </article>
+      <article class="project-card flagship-card" data-category="apps">
+        <div class="card-top"><span class="card-index">05</span><span class="label">Workers · D1 · R2</span></div>
+        <h2>BibliotekHjelp</h2>
+        <p>Self-service portal for Norwegian public libraries with local guides, multilingual Q&amp;A, QR codes and municipal event feeds.</p>
+        <div class="actions">
+          <a class="button button-dark" href="https://bibliotekhjelp.rolfsselas.chatgpt.site/" rel="noreferrer">Open pilot ↗</a>
+          <a class="text-action" href="https://github.com/rolfss/BibliotekHjelp" rel="noreferrer">Source ↗</a>
+        </div>
+      </article>
+      <article class="project-card" data-category="games">
+        <div class="card-top"><span class="card-index">06</span><span class="label">Interactive 3D</span></div>
         <h2>Arkivmuseet</h2>
         <p>An interactive 3D museum illustrating the value of trustworthy public-sector records and management decisions.</p>
-        <div class="actions"><a class="button button-dark" href="./arkivmuseet/">Explore museum →</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./arkivmuseet/">Explore museum →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/arkivmuseet" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card">
-        <div class="card-top"><span class="card-index">05</span><span class="label">Interactive game</span></div>
+      <article class="project-card" data-category="games">
+        <div class="card-top"><span class="card-index">07</span><span class="label">Interactive 3D</span></div>
         <h2>Fjordsprint</h2>
         <p>A Norwegian mountain rally game combining driving challenges with records-management scenarios.</p>
-        <div class="actions"><a class="button button-dark" href="./fjordsprint/">Play Fjordsprint →</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./fjordsprint/">Play Fjordsprint →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/fjordsprint" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card">
-        <div class="card-top"><span class="card-index">06</span><span class="label">Interactive game</span></div>
+      <article class="project-card" data-category="games">
+        <div class="card-top"><span class="card-index">08</span><span class="label">Interactive game</span></div>
         <h2>VEDTAK!</h2>
         <p>An original platform game inspired by public-sector work, cooperation and everyday problem-solving.</p>
-        <div class="actions"><a class="button button-dark" href="./vedtak/">Play VEDTAK! →</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./vedtak/">Play VEDTAK! →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/vedtak" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
-      <article class="project-card" lang="nb">
-        <div class="card-top"><span class="label">Norsk Psykedelisk Vitenskap</span></div>
+      <article class="project-card" data-category="games">
+        <div class="card-top"><span class="card-index">09</span><span class="label">Canvas arcade</span></div>
+        <h2>Lumen Relay</h2>
+        <p>Fast zero-asset arcade puzzle navigating shifting interference fields and shape-coded relay gates.</p>
+        <div class="actions">
+          <a class="button button-dark" href="./lumen-relay/">Play Lumen Relay →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/lumen-relay" rel="noreferrer">Source ↗</a>
+        </div>
+      </article>
+      <article class="project-card" data-category="games">
+        <div class="card-top"><span class="card-index">10</span><span class="label">Interactive game</span></div>
+        <h2>Brukerstøttejakten</h2>
+        <p>Action-inspired IT service-desk game balancing tickets, escalations and user support under time pressure.</p>
+        <div class="actions">
+          <a class="button button-dark" href="./brukerstottejakten/">Open project →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/brukerstottejakten" rel="noreferrer">Source ↗</a>
+        </div>
+      </article>
+      <article class="project-card" data-category="ai">
+        <div class="card-top"><span class="card-index">11</span><span class="label">RSS · Curation</span></div>
+        <h2>Fagstrøm</h2>
+        <p>Curated European data-protection (EDPB) and digital-preservation (DPC) news feed generated from verified RSS sources.</p>
+        <div class="actions">
+          <a class="button button-dark" href="./fagstrom/">Open feed →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/blob/main/scripts/build-news.py" rel="noreferrer">Source ↗</a>
+        </div>
+      </article>
+      <article class="project-card" data-category="apps" lang="nb">
+        <div class="card-top"><span class="card-index">12</span><span class="label">Norsk Psykedelisk Vitenskap</span></div>
         <h2>Psykedelisk salong</h2>
         <p>Les om Grof, del refleksjoner, les anonyme svar og gi innspill til neste kveld.</p>
-        <div class="actions"><a class="button button-dark" href="./npv-salong/">Åpne salongen</a></div>
+        <div class="actions">
+          <a class="button button-dark" href="./npv-salong/">Åpne salongen →</a>
+          <a class="text-action" href="https://github.com/rolfss/Click-here-for-newest-projects/tree/main/site/npv-salong" rel="noreferrer">Source ↗</a>
+        </div>
       </article>
     </section>
-    <p class="more-projects">Also explore <a href="./lumen-relay/">Lumen Relay</a>, <a href="./brukerstottejakten/">Brukerstøttejakten</a>, or the <a href="./fagstrom/">industry news feed</a>. All source code is available on <a href="https://github.com/rolfss/Click-here-for-newest-projects" rel="noreferrer">GitHub</a>.</p>
   </main>
   <footer>
     <span>© 2026 Rolf Selås</span><span>Oslo, Norway</span>
     <a href="mailto:rolfselaas@gmail.com">Contact</a>
   </footer>
   <script type="module" src="./second-rolf/spotlight.js?v=20260926-pages-rename"></script>
+  <script type="module" src="./portfolio.js"></script>
 </body>
 </html>
