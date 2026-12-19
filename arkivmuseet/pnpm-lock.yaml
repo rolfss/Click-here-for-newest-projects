@@ -43,8 +43,8 @@ importers:
         specifier: 0.9.30
         version: 0.9.30
       three-bvh-csg:
-        specifier: 0.0.18
-        version: 0.0.18(three-mesh-bvh@0.9.15(three@0.185.1))(three@0.185.1)
+        specifier: 0.0.19
+        version: 0.0.19(three-mesh-bvh@0.9.15(three@0.185.1))(three@0.185.1)
       tweakpane:
         specifier: 4.0.5
         version: 4.0.5
@@ -1006,11 +1006,11 @@ packages:
   text-hex@1.0.0:
     resolution: {integrity: sha512-uuVGNWzgJ4yhRaNSiubPY7OjISw4sw4E5Uv0wbjp+OzcbmVU/rsT8ujgcXJhn9ypzsgr5vlzpPqP+MBBKcGvbg==}
 
-  three-bvh-csg@0.0.18:
-    resolution: {integrity: sha512-M3GCZMmGFgASGuDf+YMamM83nVlD/vdwzVHcYbFxgW+g1S7/nKPiuY00YVHOMbjmJPh8mLevGZL65ItHUuGt2w==}
+  three-bvh-csg@0.0.19:
+    resolution: {integrity: sha512-aYX12cVnkBV7QZFagoilf7VhL/w5VLFD2fqAYsAU1VyadMkAxjWYPsU+wOoNFc8krp+GI6PwAbT3yEeWTOu+KA==}
     peerDependencies:
       three: '>=0.179.0'
-      three-mesh-bvh: '>=0.9.7'
+      three-mesh-bvh: '>=0.9.11'
 
   three-mesh-bvh@0.9.15:
     resolution: {integrity: sha512-9xdEDkCzFoT8VPFH9DznwFSdbaIEjMvM106Iqq7TJurrIheUKDcdW4prfJTCxryih4XS/UxWs0H3K4MLMRFyOQ==}
@@ -1997,7 +1997,7 @@ snapshots:
 
   text-hex@1.0.0: {}
 
-  three-bvh-csg@0.0.18(three-mesh-bvh@0.9.15(three@0.185.1))(three@0.185.1):
+  three-bvh-csg@0.0.19(three-mesh-bvh@0.9.15(three@0.185.1))(three@0.185.1):
     dependencies:
       three: 0.185.1
       three-mesh-bvh: 0.9.15(three@0.185.1)
