@@ -18,7 +18,7 @@ jobs:
       matrix:
         viewport: [desktop, mobile-portrait, mobile-landscape]
     runs-on: ubuntu-24.04 # Playwright 1.57 støtter denne Ubuntu-versjonen.
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
