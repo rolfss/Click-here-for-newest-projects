@@ -27,7 +27,7 @@
     "@playwright/test": "1.63.0",
     "@theatre/studio": "0.7.2",
     "@types/three": "0.183.1",
-    "spectorjs": "0.9.30",
+    "spectorjs": "0.9.33",
     "three-bvh-csg": "0.0.18",
     "tweakpane": "4.0.5",
     "typescript": "5.9.3",
