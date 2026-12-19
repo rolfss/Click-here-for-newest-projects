@@ -15,7 +15,7 @@
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "latest",
     "@cloudflare/workers-types": "latest",
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^21.0.4",
     "vitest": "^4.1.0",
     "wrangler": "^4.129.0"
   }
