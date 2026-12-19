@@ -18,7 +18,7 @@ jobs:
             -H 'Origin: https://rolfss.github.io' \
             -H 'Cache-Control: no-cache' \
             -D - 'https://second-rolf-api.rolfsselas.workers.dev/api/second-rolf/health'
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
