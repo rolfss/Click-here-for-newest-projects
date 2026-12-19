@@ -24,8 +24,8 @@ importers:
         specifier: 0.9.15
         version: 0.9.15(three@0.185.1)
       xstate:
-        specifier: 5.33.0
-        version: 5.33.0
+        specifier: 5.33.5
+        version: 5.33.5
     devDependencies:
       '@gltf-transform/cli':
         specifier: 4.5.0
@@ -1130,8 +1130,8 @@ packages:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
 
-  xstate@5.33.0:
-    resolution: {integrity: sha512-C58ZnDXlP5WNiiGVMxHTlKpUBtC46HN+H4o2po9Lvglt2pmPzqaqunXRmrvU4NIDvMbjVvaqqL4pGbgFSiYhgw==}
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
 
 snapshots:
 
@@ -2093,4 +2093,4 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
 
-  xstate@5.33.0: {}
+  xstate@5.33.5: {}
