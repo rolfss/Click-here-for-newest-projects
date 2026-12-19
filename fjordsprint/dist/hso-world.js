@@ -71,7 +71,7 @@ export class HospitalWorld{
   this.world=world;this.items=[];this.ticks=0;this.visited=new Set();this.lastS=Infinity;this.uiLast='';this.disposed=false;
   this.root=new T.Group();this.root.name='OUS og Sykehuspartner';world.scene.add(this.root);
   const material=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.68,...extra});
-  this.m={white:material(0xe9ece5),navy:material(0x0b3564),glass:material(0x4b7d94,{metalness:.55,roughness:.18}),stone:material(0x778887),road:material(0x455868),roof:material(0x556971),brick:material(0xa9715b),warm:material(0xd3c09c),steel:material(0xc2d4d8,{metalness:.65,roughness:.28}),pine:material(0x4e7064),light:material(0xffdfa3,{emissive:0xffb866,emissiveIntensity:.55})};
+  this.m={white:material(0xf2f6fa),navy:material(0x003b73),ousCyan:material(0x6ec1e4,{emissive:0x3298cc,emissiveIntensity:.45}),glass:material(0x4b7d94,{metalness:.55,roughness:.18}),stone:material(0x778887),road:material(0x455868),roof:material(0x4a6375),brick:material(0xa9715b),warm:material(0xd3c09c),steel:material(0xc2d4d8,{metalness:.65,roughness:.28}),pine:material(0x4e7064),light:material(0x9ae6ff,{emissive:0x4ec0f0,emissiveIntensity:.75})};
   this.cube=new T.BoxGeometry(1,1,1);this.planeGeometry=new T.PlaneGeometry(1,1);this.pineGeometry=new T.ConeGeometry(1,1,7);
   this.brand=brandTexture(image);this.brandMat=new T.MeshBasicMaterial({map:this.brand,toneMapped:false,side:T.DoubleSide});
   this.ousBrand=ousImage?brandTexture(ousImage):signTexture('Oslo universitetssykehus','HF','#6ec1e4');
@@ -91,12 +91,12 @@ export class HospitalWorld{
   for(const meshes of buckets.values()){if(meshes.length<2)continue;const batch=new T.InstancedMesh(meshes[0].geometry,meshes[0].material,meshes.length);batch.castShadow=meshes.some(m=>m.castShadow);batch.receiveShadow=meshes.some(m=>m.receiveShadow);meshes.forEach((mesh,i)=>{mesh.updateMatrix();batch.setMatrixAt(i,mesh.matrix);root.remove(mesh);});batch.computeBoundingSphere();root.add(batch);}
  }
  addCar(){const car=this.world.car,mat=this.brandMat;
-  // Sykehuspartner on bonnet & wing, OUS cleanly on left door and Sykehuspartner on right door
-  this.plane(car,2.5,.625,mat,0,1.223,-1.65,-Math.PI/2);
+  // Prominent Oslo universitetssykehus livery on bonnet, left door, and wing + Sykehuspartner on right door (4 brand decals)
+  this.plane(car,2.5,.625,this.ousMat,0,1.223,-1.65,-Math.PI/2);
   this.plane(car,2.8,.7,this.ousMat,-1.409,.84,.05,0,-Math.PI/2);
   this.plane(car,2.8,.7,mat,1.409,.84,.05,0,Math.PI/2);
-  this.plane(car,3.03,.758,mat,0,1.645,2.05,-Math.PI/2);
-  for(const x of [-1.14,1.14])this.box(car,.18,.02,4.3,this.m.navy,x,1.211,0);
+  this.plane(car,3.03,.758,this.ousMat,0,1.645,2.05,-Math.PI/2);
+  for(const x of [-1.14,1.14])this.box(car,.22,.022,4.4,this.m.navy,x,1.211,0);
   car.userData.brandDecals=4;
  }
  placement(h,i){const t=this.world.track,s=h.q*t.length;let best=null;
@@ -135,8 +135,12 @@ export class HospitalWorld{
   for(const x of [-2.24,0,2.24])this.box(root,.08,2.97,.35,this.m.steel,x,2.2,6.02);
   this.box(root,10,.30,5,this.m.navy,0,4.1,8);
   this.box(root,9.55,.12,.18,this.m.light,0,3.92,10.46);
-  // Display OUS logo cleanly on the campus canopy entrance!
-  this.plane(root,9.2,2.3,this.ousMat,0,5.5,10.55);
+  // Prominent Oslo universitetssykehus canopy sign & rooftop OUS helipad beacon tower
+  this.plane(root,12.8,3.2,this.ousMat,0,5.7,10.58);
+  const topY=h.style==='tower'?21.5:h.style==='heritage'?16:12.5;
+  this.box(root,4.8,.38,4.8,this.m.navy,0,topY,0);
+  this.box(root,2.2,.25,.75,this.m.ousCyan,0,topY+.28,0);
+  this.box(root,.75,.25,2.2,this.m.ousCyan,0,topY+.28,0);
   for(const x of [-4.3,4.3]){
    this.box(root,.22,3.7,.22,this.m.steel,x,2.2,9.6);
    this.box(root,3.5,.48,2.5,this.m.stone,x*1.75,.86,12.7);
@@ -145,19 +149,20 @@ export class HospitalWorld{
     tree.position.set(x*1.75+offset,2.14,12.7);tree.scale.set(.61,2.4,.61);tree.castShadow=true;root.add(tree);
    }
   }
-  const nameMat=new T.MeshBasicMaterial({map:signTexture(h.name,PROVIDERS[h.provider].name),toneMapped:false});
-  const sign=new T.Sprite(new T.SpriteMaterial({map:nameMat.map,depthWrite:false,toneMapped:false}));sign.position.set(0,h.style==='tower'?25:21,0);sign.scale.set(44,11,1);root.add(sign);
-  this.plane(root,17,4.25,nameMat,0,8.5,6.07);
-  const marker=new T.MeshBasicMaterial({map:signTexture('H','OUS'),toneMapped:false});this.box(root,.25,7,.25,this.m.steel,-18,4,11);this.plane(root,5.2,1.3,marker,-18,7.5,11);
+  const nameMat=new T.MeshBasicMaterial({map:signTexture(h.name,'OSLO UNIVERSITETSSYKEHUS HF'),toneMapped:false});
+  const sign=new T.Sprite(new T.SpriteMaterial({map:nameMat.map,depthWrite:false,toneMapped:false}));sign.position.set(0,h.style==='tower'?26.5:22.5,0);sign.scale.set(46,11.5,1);root.add(sign);
+  this.plane(root,18,4.5,nameMat,0,9.0,6.08);
+  const marker=new T.MeshBasicMaterial({map:signTexture('H · OUS','AKUTTMOTTAK','#6ec1e4'),toneMapped:false});this.box(root,.32,8.5,.32,this.m.navy,-18,4.5,11);this.plane(root,6.4,1.6,marker,-18,8.8,11);
   for(let j=0;j<3;j++){
    this.box(root,.085,.018,4.8,this.m.steel,9+j*3,.65,10.9);
    this.box(root,1.9,.8,3.5,j===0?this.m.white:this.m.navy,10.5+j*3,.98,11);
    this.box(root,1.6,.55,1.5,this.m.glass,10.5+j*3,1.6,10.8);
   }
   const roadSign=new T.Group();roadSign.position.copy(this.world.track.position(site.s,site.side*19));roadSign.rotation.y=-site.yaw;
-  this.box(roadSign,.18,5.4,.18,this.m.steel,0,2.4,0);
-  this.plane(roadSign,8.4,2.1,nameMat,0,5.2,0);
-  this.plane(roadSign,8.4,2.1,this.ousMat,0,7.5,0);
+  this.box(roadSign,.28,6.6,.28,this.m.navy,-3.8,3.3,0);
+  this.box(roadSign,.28,6.6,.28,this.m.navy,3.8,3.3,0);
+  this.plane(roadSign,10.0,2.5,nameMat,0,5.2,0);
+  this.plane(roadSign,10.0,2.5,this.ousMat,0,7.9,0);
   this.root.add(roadSign);
   this.compact(root);this.items.push({data:h,root,sign,roadSign,...site});
  }
@@ -165,28 +170,29 @@ export class HospitalWorld{
   for(const object of this.world.scene.children){if(!object.isInstancedMesh||object===this.world.skids)continue;let changed=false;for(let i=0;i<object.count;i++){object.getMatrixAt(i,dummy);position.setFromMatrixPosition(dummy).applyMatrix4(object.matrixWorld);if(this.items.some(h=>Math.hypot(position.x-h.p.x,position.z-h.p.z)<29)){dummy.makeScale(0,0,0);object.setMatrixAt(i,dummy);changed=true;}}if(changed)object.instanceMatrix.needsUpdate=true;}
  }
  addPit(){const t=this.world.track,root=new T.Group(),f=t.at(35);root.position.copy(t.position(35,24));root.position.y=groundHeight(this.world.terrainGeometry,root.position.x,root.position.z)+.4;root.rotation.y=-f.yaw;this.root.add(root);
-  this.box(root,10,3.4,5,this.m.white,0,1.7,0);this.box(root,11,.4,6,this.m.navy,0,3.6,0);
-  this.plane(root,9,2.25,this.brandMat,0,2.4,2.52);
-  this.plane(root,9,2.25,this.ousMat,0,4.9,2.52);
-  this.box(root,3,2.5,.1,this.m.glass,-2,1.3,2.55);
-  const van=new T.Group();van.position.set(9,0,0);root.add(van);this.box(van,2.8,2.5,5.5,this.m.white,0,1.9,0);this.box(van,2.55,1.2,1.5,this.m.glass,0,2.2,-2.2);this.plane(van,3.3,.825,this.brandMat,-1.41,2,.35,0,-Math.PI/2);for(const x of [-1.4,1.4])for(const z of [-1.8,1.8]){const wheel=new T.Mesh(new T.CylinderGeometry(.65,.65,.28,10),this.m.road);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.65,z);van.add(wheel);}
+  this.box(root,11,3.6,5.2,this.m.white,0,1.8,0);this.box(root,12,.48,6.2,this.m.navy,0,3.8,0);
+  this.plane(root,10.4,2.6,this.ousMat,0,5.3,2.52);
+  this.plane(root,9.6,2.4,this.brandMat,0,2.5,2.62);
+  this.box(root,3,2.5,.1,this.m.glass,-2,1.3,2.65);
+  const van=new T.Group();van.position.set(9.5,0,0);root.add(van);this.box(van,2.8,2.5,5.5,this.m.white,0,1.9,0);this.box(van,2.9,.3,5.6,this.m.navy,0,1.1,0);this.box(van,2.55,1.2,1.5,this.m.glass,0,2.2,-2.2);this.plane(van,3.6,.9,this.ousMat,-1.41,2,.35,0,-Math.PI/2);for(const x of [-1.4,1.4])for(const z of [-1.8,1.8]){const wheel=new T.Mesh(new T.CylinderGeometry(.65,.65,.28,10),this.m.road);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.65,z);van.add(wheel);}
  }
  addBanners(){
-  // Alternating Sykehuspartner and Oslo universitetssykehus banners all along the 1.8x course.
+  // Prominent Oslo universitetssykehus portals & roadside pylons alongside Sykehuspartner boards.
   const t=this.world.track;
-  const spots=[.02,.08,.14,.20,.26,.33,.40,.47,.54,.61,.68,.75,.82,.89,.95,.985];
+  const spots=[.015,.06,.11,.16,.21,.26,.31,.36,.42,.48,.54,.60,.66,.72,.78,.84,.89,.94,.975];
   spots.forEach((q,idx)=>{
    const s=q*t.length,f=t.at(s);
    for(const side of [-1,1]){
     const root=new T.Group();
-    root.position.copy(t.position(s,side*(t.config.width/2+3.2)));
+    root.position.copy(t.position(s,side*(t.config.width/2+3.4)));
     root.rotation.y=-f.yaw;
     this.root.add(root);
-    this.box(root,.18,8.6,.18,this.m.steel,0,4.3,0);
-    // Alternate left/right and along the road so both brands are unmistakably present.
-    const useOus=(idx+(side>0?1:0))%2===0;
+    this.box(root,.26,9.4,.26,this.m.navy,0,4.7,0);
+    this.box(root,.32,1.4,.32,this.m.ousCyan,0,9.5,0);
+    // Make Oslo universitetssykehus appear on 2 out of every 3 boards + both sides at start/finish
+    const useOus=(idx===0||idx>=17)||(idx+(side>0?1:0))%3!==2;
     const mat=useOus?this.ousMat:this.brandMat;
-    this.plane(root,10.6,2.65,mat,side*4.6,6.9,0);
+    this.plane(root,11.6,2.9,mat,side*5.0,7.2,0);
    }
   });
  }
@@ -198,6 +204,6 @@ export class HospitalWorld{
   const el=document.getElementById('hospital-readout');if(!el)return;
   const next=this.items.find(h=>h.s>=car.s-30&&h.s-car.s<340);el.classList.toggle('hidden',!driving||mode==='paused'||!next);
   const key=next?.data.id+mode;if(key!==this.uiLast&&next){this.uiLast=key;el.querySelector('strong').textContent=next.data.name;el.querySelector('small').textContent='Oslo universitetssykehus HF · Sykehuspartner';}
-  if(next)el.querySelector('span').textContent=`OUS · ${this.visited.size}/${this.items.length} · ${next.side<0?'VENSTRE':'HØYRE'}`;
+  if(next){const dist=Math.max(0,Math.round(next.s-car.s));el.querySelector('span').textContent=`OUS · ${this.visited.size}/${this.items.length} · ${next.side<0?'VENSTRE':'HØYRE'}${dist>15?' · '+dist+' M':''}`;}
  }
 }

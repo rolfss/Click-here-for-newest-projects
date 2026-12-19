@@ -1,7 +1,7 @@
 import {HOSPITALS,PROVIDERS,REGION_ROUTES,hospitalsForCourse,HSO_SOURCE,LOGO_SOURCE,DIRECTORY_NOTES} from './hso-data.js?v=3.1.0';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountHospitalUI({openModal,tour}){
- const badge=document.createElement('div');badge.id='partner-badge';badge.innerHTML='<img src="assets/sykehuspartner.png" alt="Sykehuspartner"><img src="assets/ous.svg" alt="Oslo universitetssykehus"><span>OUS · SYKEHUSPARTNER</span>';
+ const badge=document.createElement('div');badge.id='partner-badge';badge.innerHTML='<img src="assets/ous.svg" alt="Oslo universitetssykehus"><img src="assets/sykehuspartner.png" alt="Sykehuspartner"><span>OSLO UNIVERSITETSSYKEHUS · SYKEHUSPARTNER</span>';
  document.querySelector('.course-callout').prepend(badge);
  const button=document.createElement('button');button.id='hospitals-btn';button.className='text-btn';button.textContent='OUS & Sykehuspartner';document.querySelector('.top-actions').prepend(button);
  const readout=document.createElement('aside');readout.id='hospital-readout';readout.className='hidden';readout.setAttribute('aria-label','Sykehus langs banen');readout.innerHTML='<span></span><strong></strong><small></small>';document.querySelector('#hud').append(readout);

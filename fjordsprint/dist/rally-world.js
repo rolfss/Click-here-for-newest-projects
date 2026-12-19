@@ -4,6 +4,7 @@ import {HospitalWorld} from './hso-world.js?v=3.3.2';
 import {CAREERS,EXCUSES,aimTarget,clamp} from './rally-rules.js?v=3.3.0';
 const up=new T.Vector3(0,1,0),mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.65,...extra});
 const boxG=new T.BoxGeometry(1,1,1),ballG=new T.IcosahedronGeometry(1,1);
+function snowTexture(){const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.45,'rgba(240,248,255,0.85)');g.addColorStop(1,'rgba(240,248,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 function part(root,geometry,material,x,y,z,sx=1,sy=1,sz=1){const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;root.add(mesh);return mesh;}
 function label(text,{bg='#112937',fg='#f4f4dd',width=768,height=192,size=42}={}){const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(3,3,width-6,height-6,18);ctx.fill();ctx.strokeStyle=fg;ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${size}px Arial,sans-serif`;let lines=[''];for(const word of text.split(' ')){const i=lines.length-1,test=(lines[i]+' '+word).trim();if(ctx.measureText(test).width>width-40)lines.push(word);else lines[i]=test;}lines.forEach((line,i)=>ctx.fillText(line,width/2,height/2+(i-(lines.length-1)/2)*(size+7)));const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));sprite.scale.set(16,height/width*16,1);return sprite;}
 function makeTroll(excuse,i){const root=new T.Group(),skin=mat([0x91a768,0x739d85,0x9a9b72][i%3]),coat=mat([0x454667,0x735850,0x435b69][i%3]),dark=mat(0x17242d),ivory=mat(0xf4e9c4),white=mat(0xf4ffed);root.userData.skin=skin;root.userData.base=skin.color.clone();
@@ -35,15 +36,14 @@ class RallyScene{
  this.windStreaks=new T.InstancedMesh(new T.BoxGeometry(.09,.09,5.5),new T.MeshBasicMaterial({color:0xd8f6ff,transparent:true,opacity:.45,depthWrite:false}),48);
  this.windStreaks.frustumCulled=false;this.windStreaks.instanceMatrix.setUsage(T.DynamicDrawUsage);world.scene.add(this.windStreaks);
  this.windSeeds=Array.from({length:48},(_,i)=>({x:((i*37)%100)/100-.5,y:((i*53)%100)/100,z:((i*71)%100)/100}));
- // Atmospheric floating motes / aurora embers for rich 3D depth
- const isNight=world.track.config.id==='aurora';
- this.moteCount=72;
- const mGeo=new T.BufferGeometry(),mPos=new Float32Array(this.moteCount*3);
- for(let i=0;i<this.moteCount;i++){mPos[i*3]=0;mPos[i*3+1]=-100;mPos[i*3+2]=0;}
- mGeo.setAttribute('position',new T.BufferAttribute(mPos,3).setUsage(T.DynamicDrawUsage));
- this.motes=new T.Points(mGeo,new T.PointsMaterial({color:isNight?0x7fffda:0xfff1cf,size:isNight?1.15:0.85,transparent:true,opacity:isNight?0.72:0.46,depthWrite:false,blending:T.AdditiveBlending}));
- this.motes.frustumCulled=false;world.scene.add(this.motes);
- this.moteSeeds=Array.from({length:this.moteCount},(_,i)=>({x:((i*41)%97)/97-.5,y:((i*29)%89)/89,z:((i*61)%101)/101,phase:i*1.37}));
+ // Fine falling Nordic snow particles for winter atmosphere without visual clutter
+ this.snowCount=220;
+ const sGeo=new T.BufferGeometry(),sPos=new Float32Array(this.snowCount*3);
+ for(let i=0;i<this.snowCount;i++){sPos[i*3]=0;sPos[i*3+1]=-100;sPos[i*3+2]=0;}
+ sGeo.setAttribute('position',new T.BufferAttribute(sPos,3).setUsage(T.DynamicDrawUsage));
+ this.snow=new T.Points(sGeo,new T.PointsMaterial({map:snowTexture(),color:0xf4f9ff,size:0.42,sizeAttenuation:true,transparent:true,opacity:0.86,alphaTest:0.04,depthWrite:false}));
+ this.snow.frustumCulled=false;world.scene.add(this.snow);
+ this.snowSeeds=Array.from({length:this.snowCount},(_,i)=>({x:((i*41+17)%97)/97-.5,y:((i*29+7)%89)/89,z:((i*61+31)%101)/101,fallSpeed:0.22+((i*13)%19)/95,drift:0.5+((i*23)%17)/17,phase:i*1.37}));
  const geo=new T.BufferGeometry(),positions=[];let seed=517;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const end=world.track.position(world.track.length+50);
  for(let i=0;i<1400;i++)positions.push(end.x+(rand()-.5)*5000,end.y+200+rand()*3500,end.z+(rand()-.5)*5000);geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));this.stars=new T.Points(geo,new T.PointsMaterial({color:0xffedc7,size:4,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,fog:false}));world.scene.add(this.stars);
  this.space=new T.Group();this.space.visible=false;world.scene.add(this.space);this.papers=[];
@@ -77,24 +77,31 @@ class RallyScene{
    mesh.children[1].scale.setScalar(1+Math.sin(w.totalTime*5+i)*.14);
   }
  }
- // Update atmospheric motes / aurora embers around the car
- if(this.motes){
-  const showMotes=w.quality!=='low'&&!flight&&['race','quiz','menu','countdown'].includes(mode);
-  this.motes.visible=showMotes;
-  if(showMotes){
-   const fM=w.track.at(state.s),arr=this.motes.geometry.attributes.position.array;
-   for(let i=0;i<this.moteCount;i++){
-    const sd=this.moteSeeds[i],zc=((sd.z-state.s*0.0085+w.totalTime*0.04)%1+1)%1;
-    const px=fM.p.x+fM.r.x*(sd.x*58+Math.sin(w.totalTime*1.1+sd.phase)*1.6)+fM.t.x*(zc*95-15);
-    const py=fM.p.y+1.8+sd.y*16+Math.sin(w.totalTime*1.8+sd.phase)*0.9;
-    const pz=fM.p.z+fM.r.z*(sd.x*58+Math.sin(w.totalTime*1.1+sd.phase)*1.6)+fM.t.z*(zc*95-15);
-    arr[i*3]=px;arr[i*3+1]=py;arr[i*3+2]=pz;
+ // Update Wind & Fine Falling Snow around the car
+ const wind=fjord?.activeWind;
+ if(this.snow){
+  const showSnow=!flight&&['race','quiz','menu','countdown'].includes(mode);
+  this.snow.visible=showSnow;
+  if(showSnow){
+   const count=w.quality==='low'?95:this.snowCount;
+   this.snow.geometry.setDrawRange(0,count);
+   const fS=w.track.at(state.s),arr=this.snow.geometry.attributes.position.array;
+   const windBias=wind?.kind==='crosswind'?wind.dir*5.5:0;
+   const headPush=wind?.kind==='tailwind'?0.08:0;
+   for(let i=0;i<count;i++){
+    const sd=this.snowSeeds[i];
+    const fallY=((sd.y-w.totalTime*sd.fallSpeed)%1+1)%1;
+    const zc=((sd.z-state.s*0.011+w.totalTime*(0.015+headPush))%1+1)%1;
+    const side=sd.x*56+Math.sin(w.totalTime*1.3+sd.phase)*1.4+(1-fallY)*windBias*sd.drift;
+    const fwd=zc*88-12;
+    arr[i*3]=fS.p.x+fS.r.x*side+fS.t.x*fwd;
+    arr[i*3+1]=fS.p.y+0.3+fallY*23.5;
+    arr[i*3+2]=fS.p.z+fS.r.z*side+fS.t.z*fwd;
    }
-   this.motes.geometry.attributes.position.needsUpdate=true;
+   this.snow.geometry.attributes.position.needsUpdate=true;
   }
  }
  // Update Wind Streak particles during Tailwind / Crosswind events
- const wind=fjord?.activeWind;
  let wn=0;
  if(wind&&!flight&&['race','quiz'].includes(mode)){
   this.windStreaks.material.color.set(wind.kind==='tailwind'?0x8bf5ff:0xffe29a);

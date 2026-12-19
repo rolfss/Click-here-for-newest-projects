@@ -128,7 +128,7 @@ export class World{
  addTerrain(){
   const len=-Math.min(...this.track.config.points.map(p=>p[2]))+1600;
   const geo=new T.PlaneGeometry(6000,len,170,Math.round(len/32));geo.rotateX(-Math.PI/2);geo.translate(100,0,-len/2+650);const a=geo.attributes.position,colors=[],base=new T.Color(this.track.config.ground),rock=new T.Color(0x727e80),snow=new T.Color(0xe2ecec);
-  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),y=this.terrainHeight(x,z);a.setY(i,y);let c=base.clone();if(y>280)c.lerp(rock,clamp((y-280)/100,0,.85));if(y>420)c.lerp(snow,clamp((y-420)/110,0,1));c.multiplyScalar(.86+this.random()*.22);colors.push(c.r,c.g,c.b);}carveRoadClearance(geo,this.track);this.terrainGeometry=geo;geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));const terrain=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));terrain.receiveShadow=true;this.scene.add(terrain);
+  for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),y=this.terrainHeight(x,z);a.setY(i,y);let c=base.clone();if(y>230)c.lerp(rock,clamp((y-230)/95,0,.82));if(y>310)c.lerp(snow,clamp((y-310)/105,0,1));c.multiplyScalar(.86+this.random()*.22);colors.push(c.r,c.g,c.b);}carveRoadClearance(geo,this.track);this.terrainGeometry=geo;geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));const terrain=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));terrain.receiveShadow=true;this.scene.add(terrain);
   const isNight=this.track.config.id==='aurora';
   const waterGeo=new T.PlaneGeometry(20000,20000,1,1);waterGeo.rotateX(-Math.PI/2);
   const waterMat=new T.ShaderMaterial({
@@ -158,7 +158,7 @@ export class World{
    positions.setZ(i,pz+Math.cos(py*.011)*h*.04);
    const localHeight=py/h+.5;
    const vein=Math.sin(px*.018+pz*.011)*.06+Math.sin(pz*.027)*.03;
-   const snowline=(night?.63:.72)+vein;
+   const snowline=(night?.48:.56)+vein;
    shade.copy(stone).multiplyScalar(.92+vein).lerp(snow,T.MathUtils.smoothstep(localHeight,snowline,snowline+.16));
    colors.push(shade.r,shade.g,shade.b);
   }
@@ -179,7 +179,7 @@ export class World{
   curbs[0].count=Math.ceil(n/2)*2;curbs[1].count=Math.floor(n/2)*2;
   for(let obj of [posts,rails,...curbs]){obj.receiveShadow=true;this.scene.add(obj);}
   const lineMat=material(0x879b9e);let marks=new T.InstancedMesh(new T.BoxGeometry(.18,.04,4),lineMat,Math.ceil(this.track.roadLength/15));for(let i=0;i<marks.count;i++){let f=this.track.at(i*15);dummy.position.copy(f.p);dummy.position.y+=.025;dummy.rotation.set(Math.asin(f.t.y),-f.yaw,0);dummy.updateMatrix();marks.setMatrixAt(i,dummy.matrix);}this.scene.add(marks);
-  this.arch(8,'FJORDSPRINT',0xe8efe6);for(let i=0;i<this.track.checkpoints.length;i++)this.arch(this.track.checkpoints[i],`ARKIVPORT 0${i+1}`,0x6ce8d0);this.arch(this.track.length,'MÅL / FINISH',0xffc375);this.sign(this.track.length-300,'MÅL 300 M',0xffc375);this.sign(this.track.length-100,'MÅL 100 M',0xffc375);
+  this.arch(8,'OUS · FJORDSPRINT',0x6ec1e4);for(let i=0;i<this.track.checkpoints.length;i++)this.arch(this.track.checkpoints[i],`OUS PORT 0${i+1}`,0x6ec1e4);this.arch(this.track.length,'OUS · MÅL / FINISH',0xffc375);this.sign(this.track.length-300,'MÅL 300 M',0xffc375);this.sign(this.track.length-100,'MÅL 100 M',0xffc375);
   for(let s of this.track.pads){let f=this.track.at(s),g=new T.Group();g.position.copy(f.p);g.rotation.y=-f.yaw;g.rotation.x=Math.asin(f.t.y);box(g,9,.035,16,material(0x68eed2,{emissive:0x29c5a0,emissiveIntensity:.55}),0,.035,0);for(let i=-5;i<=5;i+=4){let a=box(g,4.5,.05,.35,material(0xeaffdc),-1.45,.09,i);a.rotation.y=-.55;let b=box(g,4.5,.05,.35,material(0xeaffdc),1.45,.09,i);b.rotation.y=.55;}this.scene.add(g);}
   for(let s of this.track.jumps){this.sign(s-65,'HOPP',0xffc475);const positions=[],indices=[],colors=[];for(let i=0;i<=14;i++){const rs=s-28+i*2-.01,f=this.track.at(rs),height=this.track.rampHeight(rs)+.06;for(let side of [-1,1]){positions.push(f.p.x+f.r.x*w*.9*side,f.p.y+height,f.p.z+f.r.z*w*.9*side);const c=new T.Color(i%4===0?0x38434b:0xf3bf79);colors.push(c.r,c.g,c.b);}if(i<14){let k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}}let geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();let mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.6}));mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}
   for(let s=120;s<this.track.length-60;s+=110){let c=this.track.curvature(s+25);if(Math.abs(c)>.0022)this.sign(s, c>0?'› › ›':'‹ ‹ ‹',0xf9dc92,Math.sign(c));}
