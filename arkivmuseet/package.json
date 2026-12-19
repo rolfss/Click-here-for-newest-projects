@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.0",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.0",
     "@theatre/studio": "0.7.2",
     "@types/three": "0.183.1",
     "spectorjs": "0.9.30",
