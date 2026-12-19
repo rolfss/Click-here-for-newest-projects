@@ -28,7 +28,7 @@
     "@theatre/studio": "0.7.2",
     "@types/three": "0.183.1",
     "spectorjs": "0.9.30",
-    "three-bvh-csg": "0.0.18",
+    "three-bvh-csg": "0.0.19",
     "tweakpane": "4.0.5",
     "typescript": "5.9.3",
     "vite": "8.2.2"
