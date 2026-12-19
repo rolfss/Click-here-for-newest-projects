@@ -4,6 +4,8 @@
 
 Oslo, Norway · [Email](mailto:rolfselaas@gmail.com) · [LinkedIn](https://www.linkedin.com/in/rolf-sel%C3%A5s/) · [Project portfolio](https://rolfss.github.io/Click-here-for-newest-projects/)
 
+> Full detailed CV and downloadable PDF: **[RolfssCurriculumVitae](https://github.com/rolfss/RolfssCurriculumVitae)**
+
 ## Profile
 
 Application manager with a multidisciplinary background in computer science, information governance, UX and the humanities. Experienced in regional IT services, integrations, technical troubleshooting, automation, cross-organizational leadership and public-sector digitalization.

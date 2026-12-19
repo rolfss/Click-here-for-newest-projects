@@ -5,7 +5,7 @@ Oslo, Norway
 
 I work at the intersection of IT, records management and public-sector digitalization. My background combines computer science, information governance, UX and the humanities, with a focus on practical solutions, reliable services and clear communication.
 
-**[Professional CV](https://github.com/rolfss/Click-here-for-newest-projects/blob/main/CV.md) · [Portfolio and live projects](https://rolfss.github.io/Click-here-for-newest-projects/) · [LinkedIn](https://www.linkedin.com/in/rolf-sel%C3%A5s/) · [Email](mailto:rolfselaas@gmail.com)**
+**[Professional CV & PDF](https://github.com/rolfss/RolfssCurriculumVitae) · [Portfolio and live projects](https://rolfss.github.io/Click-here-for-newest-projects/) · [LinkedIn](https://www.linkedin.com/in/rolf-sel%C3%A5s/) · [Email](mailto:rolfselaas@gmail.com)**
 
 ### Experience
 
@@ -18,12 +18,14 @@ I work at the intersection of IT, records management and public-sector digitaliz
 
 Bachelor's in Informatics; Master's in European Culture (History of Ideas); Bachelor's in History of Ideas; one-year programme in Records Management. Additional UX/HCI studies and continuing education in cloud services and AI.
 
-**Focus areas:** Application management · Systems integration · Information governance · Python · PostgreSQL · Automation · AI applications · UX · Training and stakeholder management.
+**Focus areas:** Application management · Systems integration · Information governance · Python · PostgreSQL · TypeScript · React · Cloudflare Workers · Automation · AI applications · UX · Training and stakeholder management.
 
 ### Selected projects
 
 | Project | Purpose |
 | --- | --- |
+| [Kaloriteller](https://github.com/rolfss/kaloriteller_nettleser_og_android_app) | Privacy-first local calorie logger (React, TypeScript, IndexedDB, PWA, Capacitor Android) |
+| [BibliotekHjelp](https://github.com/rolfss/BibliotekHjelp) | Public library self-service portal with local guides, Q&A and QR codes (Cloudflare Workers, D1, R2) |
 | [Noark 5 Assistant](https://rolfss.github.io/Click-here-for-newest-projects/noark-assistent/) | Source-based records-management guidance |
 | [MetaReady](https://rolfss.github.io/Click-here-for-newest-projects/metaready/) | Information governance and AI readiness |
 | [Archive Assist](https://rolfss.github.io/Click-here-for-newest-projects/archive-assist/) | Document analysis and metadata |

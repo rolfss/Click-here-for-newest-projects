@@ -35,7 +35,7 @@ jobs:
 
       - name: Kjør tester for MetaReady
         working-directory: ./metaready
-        run: npm test
+        run: npm test && npm run check
 
       - name: Kjør tester for Lumen Relay
         working-directory: ./lumen-relay

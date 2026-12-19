@@ -20,7 +20,7 @@ on:
       - "arkivmuseet/**"
       - ".github/workflows/deploy-pages.yml"
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 5,17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -51,34 +51,42 @@ jobs:
           node-version: 22
 
       - name: Kjør tester for Second Rolf
+        if: github.event_name != 'schedule'
         working-directory: ./second-rolf-api
         run: npm ci && npm test && npm run check
 
       - name: Kjør tester for Archive Assist
+        if: github.event_name != 'schedule'
         working-directory: ./archive-assist
         run: npm test && npm run check
 
       - name: Kjør tester for MetaReady
+        if: github.event_name != 'schedule'
         working-directory: ./metaready
-        run: npm test
+        run: npm test && npm run check
 
       - name: Kjør tester for Lumen Relay
+        if: github.event_name != 'schedule'
         working-directory: ./lumen-relay
         run: npm test && npm run check
 
       - name: Kjør tester for Brukerstøttejakten
+        if: github.event_name != 'schedule'
         working-directory: ./brukerstottejakten
         run: npm test && npm run check
 
       - name: Kjør tester for Fjordsprint
+        if: github.event_name != 'schedule'
         working-directory: ./fjordsprint
         run: npm test
 
       - name: Kjør tester for VEDTAK!
+        if: github.event_name != 'schedule'
         working-directory: ./vedtak
         run: npm test && npm run check
 
       - name: Kjør tester for Noark 5-arkivassistenten
+        if: github.event_name != 'schedule'
         working-directory: ./noark-assistent
         run: npm run validate
 
@@ -87,14 +95,21 @@ jobs:
         with:
           version: 11.19.0
 
-      - name: Valider og bygg Arkivmuseet
+      - name: Installer og test Arkivmuseet
+        if: github.event_name != 'schedule'
         working-directory: ./arkivmuseet
         run: |
           pnpm install --frozen-lockfile
           pnpm test
+
+      - name: Bygg Arkivmuseet
+        working-directory: ./arkivmuseet
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then pnpm install --frozen-lockfile; fi
           pnpm build
 
       - name: Test Fagstrøm
+        if: github.event_name != 'schedule'
         run: python3 scripts/test-news.py
 
       - name: Oppdater fagnyheter fra RSS

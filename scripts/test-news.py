@@ -153,12 +153,12 @@ class NewsTests(unittest.TestCase):
         self.assertNotIn('{{', html)
         self.assertIn('22.09.2026 kl. 14:00 (Oslo)', html)
         self.assertIn('Content-Security-Policy', html)
-        self.assertIn('href="./fagstrom/"', (ROOT / 'site/index.html').read_text())
+        self.assertIn('href="./fagstrom/"', (ROOT / 'site/index.html').read_text(encoding='utf-8'))
         self.assertIn('Nasjonalarkivet', html)
 
     def test_workflow_integration(self):
-        workflow = (ROOT / '.github/workflows/deploy-pages.yml').read_text()
-        self.assertIn('23 */6 * * *', workflow)
+        workflow = (ROOT / '.github/workflows/deploy-pages.yml').read_text(encoding='utf-8')
+        self.assertIn('23 5,17 * * *', workflow)
         self.assertIn('contents: read', workflow)
         self.assertNotIn('contents: write', workflow)
         self.assertLess(workflow.index('run: python3 scripts/test-news.py'), workflow.index('run: python3 scripts/build-news.py'))

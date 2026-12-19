@@ -4,7 +4,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from html import escape
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import json
 import re
 import urllib.request
@@ -117,6 +117,20 @@ def collect(previous, fixtures=None, now=None):
                 items=sorted(unique.values(), key=lambda x: (x['date'], x['url']), reverse=True)[:60])
 
 
+def oslo_time(dt):
+    try:
+        return dt.astimezone(ZoneInfo('Europe/Oslo'))
+    except ZoneInfoNotFoundError:
+        utc = dt.astimezone(timezone.utc)
+        def last_sunday(year, month):
+            day = 31
+            while datetime(year, month, day, tzinfo=timezone.utc).weekday() != 6:
+                day -= 1
+            return datetime(year, month, day, 1, 0, tzinfo=timezone.utc)
+        cest = last_sunday(utc.year, 3) <= utc < last_sunday(utc.year, 10)
+        return utc.astimezone(timezone(timedelta(hours=2 if cest else 1)))
+
+
 def render(data):
     now = datetime.fromisoformat(data['checked'])
     cards = []
@@ -126,12 +140,12 @@ def render(data):
         if not item:
             continue
         e = {key: escape(value, quote=True) for key, value in item.items()}
-        date_label = datetime.fromisoformat(item['date']).astimezone(ZoneInfo('Europe/Oslo')).strftime('%d.%m.%Y')
+        date_label = oslo_time(datetime.fromisoformat(item['date'])).strftime('%d.%m.%Y')
         cards.append(f'<article data-topic="{e["topic"]}"><div class="meta"><span>{e["topic"]}</span><time datetime="{e["date"]}">{date_label}</time></div><h2><a href="{e["url"]}" rel="noreferrer">{e["title"]} <span aria-hidden="true">↗</span></a></h2><p>{e["source"]}</p></article>')
     failed = [s['name'] for s in data['sources'] if not s['ok']]
     warning = '<p class="warning">Kunne ikke oppdatere: ' + escape(', '.join(failed)) + '. Eventuelle tidligere saker beholdes med opprinnelig publiseringsdato.</p>' if failed else ''
     template = (OUT / 'template.html').read_text(encoding='utf-8')
-    checked_label = now.astimezone(ZoneInfo('Europe/Oslo')).strftime('%d.%m.%Y kl. %H:%M') + ' (Oslo)'
+    checked_label = oslo_time(now).strftime('%d.%m.%Y kl. %H:%M') + ' (Oslo)'
     return (template.replace('{{checked}}', escape(data['checked'], quote=True))
             .replace('{{checked_label}}', checked_label).replace('{{warning}}', warning)
             .replace('{{cards}}', '\n'.join(cards) or '<p>Ingen saker tilgjengelige. Bruk kildelenkene nedenfor.</p>'))
