@@ -12,7 +12,7 @@ function makeTroll(excuse,i){const root=new T.Group(),skin=mat([0x91a768,0x739d8
  part(root,boxG,ivory,0,3.75,1.13,.75,.14,.12);part(root,boxG,mat(0xe7c26c),1.75,1.5,.75,1.3,.95,.2);
  const tag=label(excuse);tag.position.y=7.3;tag.material.depthTest=false;root.add(tag);root.userData.tag=tag;return root;
 }
-function makeCannon(car){const root=new T.Group();root.position.y=1.8;const blue=mat(0x4bd4ec,{metalness:.35,roughness:.28}),white=mat(0xf6f2dd),orange=mat(0xf1b456),navy=mat(0x193b50);part(root,new T.CylinderGeometry(.62,.7,.24,12),navy,0,.1,0);const swivel=new T.Group();swivel.position.y=.28;root.add(swivel);part(swivel,boxG,white,0,.2,0,.8,.5,1.0);const barrel=part(swivel,new T.CylinderGeometry(.19,.25,1.8,12),blue,0,.25,-1.1);barrel.rotation.x=Math.PI/2;const nozzle=part(swivel,new T.TorusGeometry(.24,.075,8,12),orange,0,.25,-2.04);part(swivel,ballG,blue,0,.22,-2.04,.12,.12,.06);const tank=part(root,new T.CylinderGeometry(.44,.44,1.5,12),blue,0,.28,1.13);tank.rotation.z=Math.PI/2;part(root,boxG,white,0,.31,1.6,.5,.4,.12);root.userData.swivel=swivel;root.userData.barrel=barrel;root.userData.nozzle=nozzle;car.add(root);return root;}
+function makeCannon(car){const root=new T.Group();root.position.y=1.8;const blue=mat(0x4bd4ec,{metalness:.35,roughness:.28}),white=mat(0xf6f2dd),orange=mat(0xf1b456),navy=mat(0x193b50);part(root,new T.CylinderGeometry(.62,.7,.24,12),navy,0,.1,0);const swivel=new T.Group();swivel.position.y=.28;root.add(swivel);part(swivel,boxG,white,0,.2,0,.8,.5,1.0);const barrel=part(swivel,new T.CylinderGeometry(.19,.25,1.8,12),blue,0,.25,-1.1);barrel.rotation.x=Math.PI/2;const nozzle=part(swivel,new T.TorusGeometry(.24,.075,8,12),orange,0,.25,-2.04);part(swivel,ballG,blue,0,.22,-2.04,.12,.12,.06);const muzzleFlash=new T.Mesh(new T.RingGeometry(.22,.56,16),new T.MeshBasicMaterial({color:0xbef8ff,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));muzzleFlash.position.set(0,.25,-2.16);swivel.add(muzzleFlash);const tank=part(root,new T.CylinderGeometry(.44,.44,1.5,12),blue,0,.28,1.13);tank.rotation.z=Math.PI/2;part(root,boxG,white,0,.31,1.6,.5,.4,.12);root.userData.swivel=swivel;root.userData.barrel=barrel;root.userData.nozzle=nozzle;root.userData.muzzleFlash=muzzleFlash;car.add(root);return root;}
 function makeRocket(car){const root=new T.Group(),paper=mat(0xeee4c6),red=mat(0xc96148),ink=mat(0x24344a),gold=mat(0xf3ba52,{emissive:0xc05812,emissiveIntensity:.5});const body=part(root,new T.CylinderGeometry(.77,.77,4.8,12),paper,0,1,4);body.rotation.x=Math.PI/2;const cone=part(root,new T.ConeGeometry(.8,1.7,12),red,0,1,.75);cone.rotation.x=-Math.PI/2;
  for(const side of [-1,1]){const fin=part(root,boxG,red,side*.9,1,5.9,.14,1.5,1.8);fin.rotation.z=side*.6;part(root,boxG,ink,side*.65,.6,2.2,.2,.25,1.2);}
  const band=part(root,new T.CylinderGeometry(.8,.8,.4,12),ink,0,1,4.6);band.rotation.x=Math.PI/2;const stamp=label('ARKIVRAKETT',{width:512,height:96,size:38,bg:'#eee4c6',fg:'#a34831'});stamp.position.set(0,2.3,4.1);stamp.scale.set(4.3,.8,1);root.add(stamp);
@@ -35,6 +35,15 @@ class RallyScene{
  this.windStreaks=new T.InstancedMesh(new T.BoxGeometry(.09,.09,5.5),new T.MeshBasicMaterial({color:0xd8f6ff,transparent:true,opacity:.45,depthWrite:false}),48);
  this.windStreaks.frustumCulled=false;this.windStreaks.instanceMatrix.setUsage(T.DynamicDrawUsage);world.scene.add(this.windStreaks);
  this.windSeeds=Array.from({length:48},(_,i)=>({x:((i*37)%100)/100-.5,y:((i*53)%100)/100,z:((i*71)%100)/100}));
+ // Atmospheric floating motes / aurora embers for rich 3D depth
+ const isNight=world.track.config.id==='aurora';
+ this.moteCount=72;
+ const mGeo=new T.BufferGeometry(),mPos=new Float32Array(this.moteCount*3);
+ for(let i=0;i<this.moteCount;i++){mPos[i*3]=0;mPos[i*3+1]=-100;mPos[i*3+2]=0;}
+ mGeo.setAttribute('position',new T.BufferAttribute(mPos,3).setUsage(T.DynamicDrawUsage));
+ this.motes=new T.Points(mGeo,new T.PointsMaterial({color:isNight?0x7fffda:0xfff1cf,size:isNight?1.15:0.85,transparent:true,opacity:isNight?0.72:0.46,depthWrite:false,blending:T.AdditiveBlending}));
+ this.motes.frustumCulled=false;world.scene.add(this.motes);
+ this.moteSeeds=Array.from({length:this.moteCount},(_,i)=>({x:((i*41)%97)/97-.5,y:((i*29)%89)/89,z:((i*61)%101)/101,phase:i*1.37}));
  const geo=new T.BufferGeometry(),positions=[];let seed=517;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const end=world.track.position(world.track.length+50);
  for(let i=0;i<1400;i++)positions.push(end.x+(rand()-.5)*5000,end.y+200+rand()*3500,end.z+(rand()-.5)*5000);geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));this.stars=new T.Points(geo,new T.PointsMaterial({color:0xffedc7,size:4,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,fog:false}));world.scene.add(this.stars);
  this.space=new T.Group();this.space.visible=false;world.scene.add(this.space);this.papers=[];
@@ -53,7 +62,7 @@ class RallyScene{
  swivelObj.rotation.y=-aimYaw;
  const targetPitch=target?clamp(Math.atan2(2.6-(2.4+state.air),Math.max(8,target.s-state.s)),-.18,.28):0;
  this.cannon.userData.barrel.rotation.x=Math.PI/2-targetPitch;
- if(game&&game.nextShot!==this.lastShot){this.lastShot=game.nextShot;this.recoil=.18;}this.recoil=Math.max(0,this.recoil-dt*1.4);this.cannon.userData.barrel.position.z=-1.1+this.recoil;
+ if(game&&game.nextShot!==this.lastShot){this.lastShot=game.nextShot;this.recoil=.18;this.muzzleLife=1;}this.recoil=Math.max(0,this.recoil-dt*1.4);this.muzzleLife=Math.max(0,(this.muzzleLife||0)-dt*7.5);this.cannon.userData.barrel.position.z=-1.1+this.recoil;if(this.cannon.userData.muzzleFlash){const mf=this.cannon.userData.muzzleFlash;mf.material.opacity=this.muzzleLife*.85;mf.scale.setScalar(.85+(1-this.muzzleLife)*1.3);}
  // Update Golden Archive Capsules
  const fjord=options?.fjord;
  for(let i=0;i<this.capsuleMeshes.length;i++){
@@ -65,6 +74,23 @@ class RallyScene{
    mesh.children[0].rotation.y=w.totalTime*2.4+i;
    mesh.children[0].rotation.x=Math.sin(w.totalTime*1.8+i)*.25;
    mesh.children[1].rotation.z=w.totalTime*1.2;
+   mesh.children[1].scale.setScalar(1+Math.sin(w.totalTime*5+i)*.14);
+  }
+ }
+ // Update atmospheric motes / aurora embers around the car
+ if(this.motes){
+  const showMotes=w.quality!=='low'&&!flight&&['race','quiz','menu','countdown'].includes(mode);
+  this.motes.visible=showMotes;
+  if(showMotes){
+   const fM=w.track.at(state.s),arr=this.motes.geometry.attributes.position.array;
+   for(let i=0;i<this.moteCount;i++){
+    const sd=this.moteSeeds[i],zc=((sd.z-state.s*0.0085+w.totalTime*0.04)%1+1)%1;
+    const px=fM.p.x+fM.r.x*(sd.x*58+Math.sin(w.totalTime*1.1+sd.phase)*1.6)+fM.t.x*(zc*95-15);
+    const py=fM.p.y+1.8+sd.y*16+Math.sin(w.totalTime*1.8+sd.phase)*0.9;
+    const pz=fM.p.z+fM.r.z*(sd.x*58+Math.sin(w.totalTime*1.1+sd.phase)*1.6)+fM.t.z*(zc*95-15);
+    arr[i*3]=px;arr[i*3+1]=py;arr[i*3+2]=pz;
+   }
+   this.motes.geometry.attributes.position.needsUpdate=true;
   }
  }
  // Update Wind Streak particles during Tailwind / Crosswind events
@@ -127,6 +153,11 @@ export class World extends BaseWorld{
   this.camera.lookAt(this.camTarget);
   this.driftTilt=T.MathUtils.lerp(this.driftTilt,driftFraming,1-Math.exp(-dt*10));
   if(speedCues&&options.camera!=='hood')this.camera.rotateZ(this.driftTilt*(this.camera.aspect<.8?.018:.028));
+  const shake=options.motion!==false?(options.arcade?.shake||0):0;
+  if(shake>0.01&&mode==='race'){
+   this.camera.position.x+=Math.sin(this.totalTime*57)*shake*0.32;
+   this.camera.position.y+=Math.cos(this.totalTime*63)*shake*0.24;
+  }
   const fov=62+speedFraming*9+boostFraming*6;
   this.camera.fov=options.motion===false?62:T.MathUtils.lerp(this.camera.fov,fov,1-Math.exp(-dt*(boostFraming?9:5)));
   this.camera.updateProjectionMatrix();

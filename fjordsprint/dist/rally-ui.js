@@ -32,8 +32,54 @@ export function createLeaderboard({openModal,currentBoard,courseName}){
 export function mountRallyUI(onSkip){
  const hud=document.createElement('section');hud.id='competence-hud';hud.innerHTML='<div class="pilot-line"><span>KOMPETANSEKANONEN</span><b id="pilot-name"></b></div><div class="rally-readouts"><span><b id="juice-value">0</b> JUICE</span><span><b id="troll-value">0</b>/12 TROLL</span></div><div class="water-bar"><i id="water-fill"></i></div><small id="water-label">MUS / E / KLIKK · VANN 100 %</small>';$('#hud').append(hud);
  const wind=document.createElement('div');wind.id='wind-banner';wind.className='hidden';wind.setAttribute('role','status');wind.setAttribute('aria-live','polite');$('#hud').append(wind);
+ const combo=document.createElement('div');combo.id='combo-hud';combo.className='hidden';combo.innerHTML='<div class="combo-head"><strong id="combo-mult">x1</strong><span id="combo-label">KOMBO</span></div><div class="combo-bar"><i id="combo-fill"></i></div><div id="drift-pill" class="hidden"><span>DRIFT</span><i id="drift-fill"></i></div>';$('#hud').append(combo);
+ const callouts=document.createElement('div');callouts.id='arcade-callouts';callouts.setAttribute('aria-live','polite');$('#hud').append(callouts);
+ const speedLines=document.createElement('div');speedLines.id='speed-lines';speedLines.setAttribute('aria-hidden','true');document.body.append(speedLines);
+ const screenFlash=document.createElement('div');screenFlash.id='screen-flash';screenFlash.setAttribute('aria-hidden','true');document.body.append(screenFlash);
  const target=document.createElement('div');target.id='troll-target';target.className='hidden';target.setAttribute('aria-live','polite');$('#hud').append(target);
  const ending=document.createElement('section');ending.id='career-flight';ending.className='hidden';ending.innerHTML=`<div class="rocket-title"><span class="eyebrow">DIREKTORATET FOR VERTIKALE FORFREMMELSER</span><h2>Arkivraketten</h2><p id="rocket-caption">Søknad om oppdrift mottatt.</p></div><div id="career-ladder">${[...CAREERS].map((c,i)=>`<div class="career-rung" data-rank="${i}">${insignia(i)}<div><strong>${esc(c.name)}</strong><small>${c.juice} JUICE</small></div></div>`).reverse().join('')}</div><div class="rocket-altimeter"><div id="rocket-score" class="rocket-score" hidden><span id="rocket-score-label"></span><strong id="rocket-stage-points"></strong><span id="rocket-total-points" hidden></span></div><strong id="rocket-height">0</strong><span>m over målstreken</span><p id="rocket-juice"></p><button id="skip-rocket" class="secondary" aria-label="Hopp over raketten og se resultatet">Hopp over raketten →</button></div>`;document.body.append(ending);$('#skip-rocket').onclick=onSkip;
+}
+export function updateArcadeUI(arcade,car,mode){
+ const racing=['race','quiz'].includes(mode);
+ const comboEl=$('#combo-hud');
+ if(comboEl){
+  const showCombo=!!arcade&&racing&&(arcade.combo>0||arcade.driftStage>0);
+  comboEl.classList.toggle('hidden',!showCombo);
+  comboEl.classList.toggle('fever',!!arcade?.fever);
+  if(showCombo){
+   $('#combo-mult').textContent='x'+arcade.multiplier;
+   $('#combo-label').textContent=arcade.fever?'FLYTFEBER!':arcade.combo+' TREFF';
+   $('#combo-fill').style.width=Math.max(0,Math.min(100,(arcade.comboTimer/6.5)*100))+'%';
+   const dp=$('#drift-pill');
+   if(dp){
+    dp.classList.toggle('hidden',arcade.driftCharge<0.25);
+    dp.className=arcade.driftCharge<0.25?'hidden':'stage-'+arcade.driftStage;
+    $('#drift-fill').style.width=Math.min(100,(arcade.driftCharge/1.6)*100)+'%';
+   }
+  }
+ }
+ const list=$('#arcade-callouts');
+ if(list&&arcade){
+  const html=racing?arcade.callouts.map(c=>{
+   const p=1-(c.life/c.maxLife);
+   return `<div class="arcade-pop kind-${c.kind}" style="opacity:${Math.min(1,(1-p)*2.4)};transform:translateY(${-p*26}px) scale(${p<0.12?0.85+p*2.1:1})"><strong>${esc(c.text)}</strong>${c.sub?`<span>${esc(c.sub)}</span>`:''}</div>`;
+  }).join(''):'';
+  if(list.innerHTML!==html)list.innerHTML=html;
+ }
+ const lines=$('#speed-lines');
+ if(lines){
+  const kmh=(car?.speed||0)*3.6;
+  const intensity=racing?Math.max(0,Math.min(1,(kmh-155)/110))+(car?.boosting?0.45:0)+(arcade?.fever?0.3:0):0;
+  lines.style.opacity=String(Math.min(0.85,intensity*0.72));
+  lines.classList.toggle('fever',!!arcade?.fever);
+ }
+ const fl=$('#screen-flash');
+ if(fl){
+  const amt=racing?(arcade?.flash||0):0;
+  fl.style.opacity=String(Math.min(0.55,amt*0.55));
+  fl.dataset.kind=arcade?.flashKind||'cyan';
+ }
+ document.body.classList.toggle('fever-mode',!!(racing&&arcade?.fever));
 }
 export function setRocketScore({score,stage,count,total}){
  $('#rocket-score').hidden=score==null;

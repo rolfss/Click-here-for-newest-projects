@@ -49,13 +49,40 @@ export class RaceAudio extends BaseAudio {
     else playRaceStep(this, this.raceStage, step, time);
   }
 
-  cue(name) {
-    if (!['water', 'splash'].includes(name)) return super.cue(name);
+  cue(name, intensity = 1) {
+    if (!['water', 'splash', 'combo', 'fever', 'capsule', 'driftBoost'].includes(name)) return super.cue(name);
     if (!this.ctx || this._suspended || this.ctx.state !== 'running') return;
     const at = this.ctx.currentTime + 0.005;
-    if (at - (this._lastCue.get(name) ?? -100) < 0.12) return;
+    const cd = { water: 0.12, splash: 0.12, combo: 0.09, fever: 0.5, capsule: 0.15, driftBoost: 0.18 }[name] || 0.12;
+    if (at - (this._lastCue.get(name) ?? -100) < cd) return;
     this._lastCue.set(name, at);
-    this._noiseHit(at, name === 'water' ? 0.12 : 0.19, name === 'water' ? 0.065 : 0.09,
-      'bandpass', name === 'water' ? 1700 : 900, this.fxBus);
+    if (name === 'water' || name === 'splash') {
+      this._noiseHit(at, name === 'water' ? 0.12 : 0.19, name === 'water' ? 0.065 : 0.09,
+        'bandpass', name === 'water' ? 1700 : 900, this.fxBus);
+      return;
+    }
+    if (name === 'combo') {
+      const pent = [74, 77, 79, 81, 84, 86, 89, 93];
+      const base = pent[Math.min(pent.length - 1, Math.max(0, Math.round(intensity) - 1))];
+      this._tone(base + this._cueTranspose, at, 0.09, 0.095, 'triangle', this.fxBus, { release: 0.18, echo: true });
+      this._tone(base + 7 + this._cueTranspose, at + 0.045, 0.11, 0.065, 'sine', this.fxBus, { release: 0.22, echo: true });
+      return;
+    }
+    if (name === 'fever') {
+      [74, 78, 81, 86, 90, 93].forEach((n, i) =>
+        this._tone(n + this._cueTranspose, at + i * 0.042, 0.24, 0.075, 'triangle', this.fxBus, { release: 0.38, echo: true, pan: (i - 2.5) * 0.2 }));
+      return;
+    }
+    if (name === 'capsule') {
+      [79, 83, 86, 91].forEach((n, i) =>
+        this._tone(n + this._cueTranspose, at + i * 0.038, 0.18, 0.085, 'sine', this.fxBus, { release: 0.28, echo: true }));
+      return;
+    }
+    if (name === 'driftBoost') {
+      const osc = this._tone(52 + this._cueTranspose, at, 0.22, 0.09, 'sawtooth', this.fxBus,
+        { release: 0.24, filter: { frequency: 650, endFrequency: 2400, Q: 1.4 } });
+      if (osc) osc.frequency.exponentialRampToValueAtTime(340, at + 0.22);
+      this._noiseHit(at, 0.24, 0.075, 'bandpass', 1500, this.fxBus);
+    }
   }
 }

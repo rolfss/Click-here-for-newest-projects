@@ -4,6 +4,7 @@ import {courses, Track} from '../dist/tracks.js';
 import {initialState, stepCar} from '../dist/rally-physics.js';
 import {aimTarget, createChallenge, stepChallenge, CANNON_MAX_YAW} from '../dist/rally-rules.js';
 import {createFjordEvents, stepFjordEvents} from '../dist/fjord-events.js';
+import {createArcadeJuice, registerAction, registerCrash, stepArcadeJuice} from '../dist/arcade-juice.js';
 
 test('All three tracks are scaled ~1.8x longer', () => {
   const fjord = new Track(courses[0]);
@@ -56,4 +57,34 @@ test('Fjord events reward golden archive capsules and crosswind mastery', () => 
     if (r.events.some(e => e.type === 'wind-mastery')) mastered = true;
   }
   assert.ok(mastered);
+});
+
+test('Arcade juice escalates combo, triggers FLYTFEBER, and softens crashes', () => {
+  const arcade = createArcadeJuice();
+  for (let i = 0; i < 6; i++) registerAction(arcade, {label: 'TEST', juice: 1, score: 100});
+  assert.ok(arcade.multiplier >= 4);
+  assert.equal(arcade.fever, true);
+  assert.ok(arcade.bonusScore > 600);
+  assert.ok(arcade.callouts.length > 0);
+  const prevCombo = arcade.combo;
+  registerCrash(arcade);
+  assert.equal(arcade.combo, Math.floor(prevCombo * 0.5));
+});
+
+test('Drift-release mini-turbo and air-time bonus fire cleanly', () => {
+  const arcade = createArcadeJuice();
+  const car = {...initialState(), speed: 45, drift: 0.8, air: 0, boost: 20};
+  for (let i = 0; i < 65; i++) stepArcadeJuice(arcade, car, {air: 0}, 1/60);
+  assert.ok(arcade.driftStage >= 2);
+  car.drift = 0;
+  const ev = stepArcadeJuice(arcade, car, {air: 0}, 1/60);
+  assert.ok(ev.some(e => e.type === 'drift-boost'));
+  assert.ok(car.boost > 20);
+  assert.ok(car.turbo > 0);
+  // Air-time landing trick bonus
+  car.air = 2.5;
+  for (let i = 0; i < 40; i++) stepArcadeJuice(arcade, car, {air: 2.5}, 1/60);
+  car.air = 0;
+  const land = stepArcadeJuice(arcade, car, {air: 2.5}, 1/60);
+  assert.ok(land.some(e => e.type === 'air-bonus'));
 });

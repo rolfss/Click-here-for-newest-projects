@@ -24,5 +24,38 @@
 #wind-banner.crosswind{border-color:#ffd479aa;background:#3a2b14eb;color:#ffeab5}
 #wind-banner.hidden{display:none}
 #quiz{backdrop-filter:blur(6px)}
-@media(max-width:700px){#checkpoint-status{top:182px;left:14px;font-size:8px}#toast{top:286px;font-size:11px;width:90vw}}
-@media(max-height:550px) and (orientation:landscape){#checkpoint-status{top:162px;left:18px;font-size:8px}#toast{top:188px;font-size:10px}}
+/* Arcade combo, drift-charge, floating callouts, speed lines & fever FX */
+#combo-hud{position:absolute;top:120px;right:32px;width:192px;padding:11px 15px;border-radius:12px;border:1px solid #7ce7f388;background:linear-gradient(135deg,#0d2a3be8,#123548e8);box-shadow:0 8px 28px #0005;color:#e9fbff;pointer-events:none;transition:transform .16s ease,border-color .2s,box-shadow .2s}
+#combo-hud.fever{border-color:#ffd770;box-shadow:0 0 28px #ffb93877,0 8px 28px #0006;background:linear-gradient(135deg,#33210de8,#183548ee);transform:scale(1.06)}
+#combo-hud.hidden{display:none}
+.combo-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#combo-mult{font-size:28px;font-weight:900;line-height:1;letter-spacing:-.04em;color:#8ff6ff}
+#combo-hud.fever #combo-mult{color:#ffda73;text-shadow:0 0 14px #ffb830aa}
+#combo-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#bdeef2}
+#combo-hud.fever #combo-label{color:#ffe6a1}
+.combo-bar{height:5px;margin-top:8px;border-radius:99px;background:#264454;overflow:hidden}
+.combo-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#5ee8ff,#a3ffda);transition:width .08s linear}
+#combo-hud.fever .combo-bar i{background:linear-gradient(90deg,#ffae34,#fff0a3)}
+#drift-pill{margin-top:8px;padding:4px 8px;border-radius:6px;background:#0a1c28aa;display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;letter-spacing:.12em}
+#drift-pill.hidden{display:none}
+#drift-pill i{display:block;flex:1;height:4px;border-radius:4px;background:#59c9ff;transition:width .06s linear,background .15s}
+#drift-pill.stage-2 i{background:#ff9f43;box-shadow:0 0 8px #ff9f43aa}
+#drift-pill.stage-3 i{background:#6fffe9;box-shadow:0 0 12px #6fffe9cc}
+#arcade-callouts{position:absolute;top:24%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:8;width:min(440px,86vw)}
+.arcade-pop{text-align:center;padding:6px 16px;border-radius:999px;background:#0c2333dd;border:1px solid #7debf599;box-shadow:0 6px 22px #0006;backdrop-filter:blur(4px);will-change:transform,opacity}
+.arcade-pop strong{display:block;font-size:17px;font-weight:900;letter-spacing:.06em;color:#e8fcff}
+.arcade-pop span{display:block;font-size:9px;font-weight:800;letter-spacing:.16em;color:#8ff6ff}
+.arcade-pop.kind-gold{border-color:#ffd466bb;background:#2f220be0}
+.arcade-pop.kind-gold strong{color:#ffe69e}
+.arcade-pop.kind-fever{border-color:#ffdf85;background:linear-gradient(90deg,#3b240ce8,#12394be8);box-shadow:0 0 26px #ffb73266}
+.arcade-pop.kind-fever strong{font-size:21px;color:#fff0be;text-shadow:0 0 12px #ffae28aa}
+#speed-lines{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .12s linear;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(195,248,255,.16) 0deg 1.1deg,transparent 1.1deg 9deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 34%,#000 78%);mask-image:radial-gradient(circle at 50% 50%,transparent 34%,#000 78%)}
+#speed-lines.fever{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,220,120,.26) 0deg 1.3deg,transparent 1.3deg 8deg)}
+#screen-flash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .08s linear;box-shadow:inset 0 0 90px #6ff4ff}
+#screen-flash[data-kind="gold"]{box-shadow:inset 0 0 105px #ffcb52}
+#screen-flash[data-kind="fever"]{box-shadow:inset 0 0 130px #ffba3d}
+#screen-flash[data-kind="hit"]{box-shadow:inset 0 0 110px #ff5c42}
+body.fever-mode #competence-hud{border-color:#ffd770aa;box-shadow:0 0 24px #ffb93833}
+@media(max-width:700px){#checkpoint-status{top:182px;left:14px;font-size:8px}#toast{top:286px;font-size:11px;width:90vw}#combo-hud{top:216px;right:14px;width:136px;padding:7px 10px}#combo-mult{font-size:20px}#arcade-callouts{top:18%}.arcade-pop strong{font-size:14px}}
+@media(max-height:550px) and (orientation:landscape){#checkpoint-status{top:162px;left:18px;font-size:8px}#toast{top:188px;font-size:10px}#combo-hud{top:77px;right:18px;width:138px;padding:6px 10px}#combo-mult{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#speed-lines,#screen-flash{display:none!important}}

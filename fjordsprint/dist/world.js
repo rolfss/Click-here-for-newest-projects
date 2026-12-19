@@ -31,6 +31,41 @@ export class World{
    const size=q==='ultra'?4096:q==='low'?1024:2048;
    if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
   }
+  if(this.roadMat?.map){
+   const maxAniso=this.renderer.capabilities.getMaxAnisotropy?.()||1;
+   this.roadMat.map.anisotropy=q==='ultra'?Math.min(16,maxAniso):q==='low'?1:Math.min(8,maxAniso);
+   this.roadMat.map.needsUpdate=true;
+  }
+ }
+ makeRoadMaterial(){
+  const isNight=this.track.config.id==='aurora';
+  const cw=256,ch=512;
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle=isNight?'#1e2d38':'#253742';ctx.fillRect(0,0,cw,ch);
+  // Subtle wheel wear tracks & wet sheen bands
+  const gL=ctx.createLinearGradient(0,0,cw,0);
+  gL.addColorStop(0,'#1b2a33');gL.addColorStop(0.22,'#2d424e');gL.addColorStop(0.5,'#20313b');gL.addColorStop(0.78,'#2d424e');gL.addColorStop(1,'#1b2a33');
+  ctx.fillStyle=gL;ctx.fillRect(0,0,cw,ch);
+  const rng=rand(90210);
+  for(let i=0;i<5200;i++){
+   const x=rng()*cw,y=rng()*ch,v=rng();
+   ctx.fillStyle=v>0.55?`rgba(210,232,235,${0.03+rng()*0.055})`:`rgba(8,14,18,${0.06+rng()*0.08})`;
+   ctx.fillRect(x,y,2,2);
+  }
+  // Faint longitudinal brushed asphalt streaks for a crisp sense of speed
+  ctx.fillStyle=isNight?'rgba(140,190,220,0.035)':'rgba(220,240,244,0.04)';
+  for(let i=0;i<36;i++){ctx.fillRect(rng()*cw,rng()*ch,1.5,18+rng()*46);}
+  const map=new T.CanvasTexture(c);
+  map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.RepeatWrapping;map.repeat.set(1,1);
+  const rc=document.createElement('canvas');rc.width=128;rc.height=256;
+  const rctx=rc.getContext('2d');rctx.fillStyle='#9e9e9e';rctx.fillRect(0,0,128,256);
+  // Darker (smoother/wetter) tire tracks catch sunlight and sky reflections
+  rctx.fillStyle='#666666';rctx.fillRect(20,0,26,256);rctx.fillRect(82,0,26,256);
+  for(let i=0;i<600;i++){rctx.fillStyle=`rgba(255,255,255,${rng()*0.18})`;rctx.fillRect(rng()*128,rng()*256,2,8+rng()*14);}
+  const rmap=new T.CanvasTexture(rc);rmap.wrapS=T.RepeatWrapping;rmap.wrapT=T.RepeatWrapping;
+  this.roadMat=new T.MeshStandardMaterial({map,roughnessMap:rmap,roughness:0.68,metalness:0.12,envMapIntensity:isNight?0.85:1.15});
+  return this.roadMat;
  }
  buildEnvironment(){
   if(this.envRT){this.envRT.dispose();this.envRT=null;}
@@ -74,7 +109,7 @@ export class World{
     time:{value:0},
    },
    vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'uniform vec3 top,bottom,sunColor,sunDir;uniform float time;varying vec3 v;void main(){vec3 d=normalize(v);float h=clamp(d.y*1.45,0.,1.);vec3 sky=mix(bottom,top,pow(h,0.72));float sunAmt=max(dot(d,sunDir),0.);sky+=sunColor*(pow(sunAmt,12.)*0.26+pow(sunAmt,180.)*0.85);if(d.y>0.03){vec2 cuv=d.xz/(d.y+0.18)*1.3+vec2(time*0.008,time*0.003);float cl=smoothstep(0.42,0.82,sin(cuv.x*2.1)*0.5+sin(cuv.y*2.9+cuv.x*0.9)*0.3+sin(cuv.x*5.2-cuv.y*4.1)*0.2);sky=mix(sky,mix(sunColor,vec3(1.0),0.65),cl*smoothstep(0.03,0.22,d.y)*0.22);}gl_FragColor=vec4(sky,1.);}'
+   fragmentShader:'uniform vec3 top,bottom,sunColor,sunDir;uniform float time;varying vec3 v;void main(){vec3 d=normalize(v);float h=clamp(d.y*1.45,0.,1.);vec3 sky=mix(bottom,top,pow(h,0.72));float horizonGlow=pow(1.0-clamp(abs(d.y),0.,1.),5.5);sky=mix(sky,sunColor,horizonGlow*0.28);float sunAmt=max(dot(d,sunDir),0.);sky+=sunColor*(pow(sunAmt,8.)*0.28+pow(sunAmt,42.)*0.32+pow(sunAmt,220.)*1.05);if(d.y>0.025){vec2 cuv=d.xz/(d.y+0.16)*1.25+vec2(time*0.009,time*0.0035);float c1=sin(cuv.x*2.1)*0.48+sin(cuv.y*2.8+cuv.x*0.9)*0.32+sin(cuv.x*5.1-cuv.y*4.2)*0.2;float c2=sin(cuv.x*4.7+cuv.y*1.8-time*0.014)*0.35+cos(cuv.y*6.3-cuv.x*3.1)*0.25;float cl=smoothstep(0.32,0.88,c1+c2*0.45);float rim=smoothstep(0.2,0.65,sunAmt)*0.45+0.55;vec3 cloudCol=mix(vec3(0.86,0.92,0.97),sunColor,rim*0.48);sky=mix(sky,cloudCol,cl*smoothstep(0.025,0.22,d.y)*0.34);}gl_FragColor=vec4(sky,1.);}'
   }));
   dome.position.set(0,0,-2200);this.skyDome=dome;this.scene.add(dome);
   let sun=new T.Mesh(new T.SphereGeometry(95,24,16),new T.MeshBasicMaterial({color:isNight?0xe5e5ff:0xfff1d4,fog:false}));sun.position.set(-3400,2950,-7400);this.scene.add(sun);
@@ -106,7 +141,7 @@ export class World{
     sunDir:{value:new T.Vector3(-0.38,0.34,-0.86).normalize()},
    },
    vertexShader:'varying vec3 vWorld;void main(){vec4 wp=modelMatrix*vec4(position,1.);vWorld=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}',
-   fragmentShader:'uniform float time;uniform vec3 deepColor,shallowColor,sunColor,sunDir;varying vec3 vWorld;void main(){vec3 V=normalize(cameraPosition-vWorld);float w1=sin(vWorld.x*0.035+time*0.9+vWorld.z*0.02);float w2=cos(vWorld.z*0.048-time*0.75+vWorld.x*0.018);vec3 N=normalize(vec3(w1*0.045,1.0,w2*0.045));float fres=pow(1.0-max(dot(N,V),0.0),3.2);vec3 col=mix(deepColor,shallowColor,0.35+0.25*sin(vWorld.x*0.01+vWorld.z*0.01));col=mix(col,sunColor*0.85,fres*0.42);vec3 H=normalize(sunDir+V);float spec=pow(max(dot(N,H),0.0),90.0)*0.75;col+=sunColor*spec;gl_FragColor=vec4(col,0.93);}'
+   fragmentShader:'uniform float time;uniform vec3 deepColor,shallowColor,sunColor,sunDir;varying vec3 vWorld;void main(){vec3 V=normalize(cameraPosition-vWorld);float w1=sin(vWorld.x*0.038+time*1.05+vWorld.z*0.024);float w2=cos(vWorld.z*0.052-time*0.82+vWorld.x*0.019);float w3=sin((vWorld.x+vWorld.z)*0.095-time*1.45)*0.5;vec3 N=normalize(vec3((w1+w3*0.4)*0.058,1.0,(w2-w3*0.35)*0.058));float fres=pow(1.0-max(dot(N,V),0.0),3.4);float depth=0.38+0.28*sin(vWorld.x*0.008+vWorld.z*0.011)+0.12*w3;vec3 col=mix(deepColor,shallowColor,clamp(depth,0.0,1.0));vec3 skyTint=mix(shallowColor*1.35,sunColor*0.92,0.45);col=mix(col,skyTint,fres*0.58);vec3 H=normalize(sunDir+V);float spec=pow(max(dot(N,H),0.0),110.0)*0.95+pow(max(dot(N,H),0.0),28.0)*0.18;col+=sunColor*spec;gl_FragColor=vec4(col,0.94);}'
   });
   this.water=new T.Mesh(waterGeo,waterMat);this.water.position.set(-1400,-3,-2900);this.scene.add(this.water);
   // A separate western wall makes the water read as a fjord rather than an open ocean.
@@ -137,7 +172,7 @@ export class World{
  roadStrip(left,right,height,mat){const positions=[],uvs=[],indices=[];for(let i=0;i<this.track.roadSamples.length;i++){let {p,r}=this.track.roadSamples[i];positions.push(p.x+r.x*left,p.y+height,p.z+r.z*left,p.x+r.x*right,p.y+height,p.z+r.z*right);uvs.push(0,i/3,1,i/3);if(i<this.track.roadSamples.length-1){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();let mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;this.scene.add(mesh);return mesh;}
  addRoad(){
   const w=this.track.config.width/2;
-  this.roadStrip(-w-1.3,w+1.3,-.22,material(0x455863));this.roadStrip(-w,w,0,material(0x273943));this.roadStrip(-w+.7,-w+1,.025,material(0xebf2e9));this.roadStrip(w-1,w-.7,.025,material(0xebf2e9));
+  this.roadStrip(-w-1.3,w+1.3,-.22,material(0x455863));this.roadStrip(-w,w,0,this.makeRoadMaterial());this.roadStrip(-w+.7,-w+1,.025,material(0xebf2e9));this.roadStrip(w-1,w-.7,.025,material(0xebf2e9));
   const n=Math.ceil(this.track.roadLength/7),red=material(0xea7258),white=material(0xe7e9dc),steel=material(0x769298,{metalness:.6,roughness:.4});
   let posts=new T.InstancedMesh(new T.BoxGeometry(.4,1.8,.45),steel,n*2),rails=new T.InstancedMesh(new T.BoxGeometry(.4,.35,7.3),steel,n*2),curbs=[new T.InstancedMesh(new T.BoxGeometry(1.05,.18,7.1),red,n+2),new T.InstancedMesh(new T.BoxGeometry(1.05,.18,7.1),white,n+2)];let dummy=new T.Object3D();
   for(let i=0;i<n;i++){let f=this.track.at(i*7),yaw=-f.yaw;for(let side of [-1,1]){dummy.position.copy(f.p).addScaledVector(f.r,side*(w+.2));dummy.position.y+=.8;dummy.rotation.set(0,yaw,0);dummy.updateMatrix();posts.setMatrixAt(i*2+(side+1)/2,dummy.matrix);dummy.position.y+=.45;dummy.rotation.x=Math.asin(f.t.y);dummy.updateMatrix();rails.setMatrixAt(i*2+(side+1)/2,dummy.matrix);dummy.position.copy(f.p).addScaledVector(f.r,side*(w-.4));dummy.position.y+=.08;dummy.updateMatrix();curbs[i%2].setMatrixAt(Math.floor(i/2)*2+(side+1)/2,dummy.matrix);}}
