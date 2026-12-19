@@ -16,7 +16,7 @@
     "@cloudflare/vitest-pool-workers": "^0.22.0",
     "@cloudflare/workers-types": "^5.20260914.1",
     "happy-dom": "^20.14.5",
-    "vitest": "^4.1.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.129.0"
   }
 }
