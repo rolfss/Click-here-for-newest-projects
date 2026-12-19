@@ -13,7 +13,7 @@
   "dependencies": { "ws": "^8.18.3" },
   "overrides": { "workerd": "1.20260911.1" },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
     "@cloudflare/workers-types": "^5.20260914.1",
     "happy-dom": "^20.14.5",
     "vitest": "^4.1.0",
