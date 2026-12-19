@@ -16,6 +16,7 @@ on:
       - "brukerstottejakten/**"
       - "vedtak/**"
       - "fjordsprint/**"
+      - "solsprint/**"
       - "noark-assistent/**"
       - "arkivmuseet/**"
       - ".github/workflows/deploy-pages.yml"
@@ -80,6 +81,11 @@ jobs:
         working-directory: ./fjordsprint
         run: npm test
 
+      - name: Kjør tester for SOLSPRINT
+        if: github.event_name != 'schedule'
+        working-directory: ./solsprint
+        run: npm test
+
       - name: Kjør tester for VEDTAK!
         if: github.event_name != 'schedule'
         working-directory: ./vedtak
@@ -128,6 +134,7 @@ jobs:
           cp -R noark-assistent _site/noark-assistent
           cp -R arkivmuseet/dist _site/arkivmuseet
           cp -R fjordsprint/dist _site/fjordsprint
+          cp -R solsprint/dist _site/solsprint
           rm -rf _site/archive-assist/tests _site/archive-assist/package.json _site/archive-assist/README.md _site/archive-assist/ARKITEKTUR.md _site/archive-assist/PROSJEKTGRUNNLAG.md _site/archive-assist/SECURITY.md _site/archive-assist/LICENSE
           rm -rf _site/metaready/tests _site/metaready/package.json _site/metaready/README.md
           rm -rf _site/lumen-relay/tests _site/lumen-relay/package.json _site/lumen-relay/README.md _site/lumen-relay/DESIGN.md _site/lumen-relay/LICENSE
@@ -171,6 +178,9 @@ jobs:
           test -s _site/fjordsprint/conference-standings.js
           test -s _site/fjordsprint/conference.css
           grep -q './fjordsprint/' _site/index.html
+          test -s _site/solsprint/index.html
+          test -s _site/solsprint/vendor/three.module.js
+          grep -q './solsprint/' _site/index.html
 
       - name: Kontroller sidelenker og ressursstier etter bygging
         run: node scripts/check-pages.mjs

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <meta name="description" content="SOLSPRINT — Fri 3D romfartsarkade gjennom hele solsystemet med gravitasjonsslynger, asteroidebelter, plasmavåpen og ekte astrofysikk-kunnskap.">
+  <title>SOLSPRINT — Solsystemets Romrally</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b1a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23ffae34'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' transform='rotate(-22 32 32)' fill='none' stroke='%235df4ff' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="solsprint.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Tredimensjonalt romrally i solsystemet"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="speed-lines" aria-hidden="true"></div>
+  <div id="screen-flash" aria-hidden="true"></div>
+  <div id="reticle" class="hidden" aria-hidden="true"></div>
+  <div id="gate-marker" class="hidden" aria-hidden="true"><i></i><span></span></div>
+  <div id="countdown"></div>
+  <div id="toast" role="status"></div>
+
+  <main id="menu" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">S/</span>
+        <span>SOLSPRINT</span>
+        <small>SOLSYSTEMET · 6-DOF</small>
+      </div>
+      <div class="top-actions">
+        <button id="codex-btn" class="text-btn">Solsystem-kodeks</button>
+        <button id="board-btn" class="text-btn">Poengtavle · 48 t</button>
+        <button id="driver-btn" class="text-btn">Bytt pilot</button>
+        <button id="settings-btn" class="icon-btn" aria-label="Innstillinger">⚙</button>
+        <button id="fullscreen-btn" class="icon-btn" aria-label="Fullskjerm">⛶</button>
+      </div>
+    </header>
+
+    <section class="menu-grid">
+      <div>
+        <span class="eyebrow">FRITT 3D ROMRALLY · GRAVITASJONSSLYNGER &amp; ASTROFYSIKK</span>
+        <h1>SOL<span>SPRINT</span><em>SOLSYSTEMETS ROMRALLY</em></h1>
+        <p class="lead">Styr romjageren HELIOS MK-IV fritt i 3D fra Solas korona gjennom Saturns ringer til Pluto. Dykk inn i planeters gravitasjonsbrønn for hyper-slyngefart, skyt forstyrrelsesdroner, og bruk ekte romvitenskap som warp-drivstoff.</p>
+        <div class="menu-actions">
+          <button id="play-btn" class="primary">TA AV NÅ ↗</button>
+          <button id="demo-btn" class="secondary">Se autodemo</button>
+          <button id="help-btn" class="secondary">Flyhåndbok</button>
+        </div>
+        <div class="controls-bar">
+          <span><kbd>A / D</kbd> Sving &amp; rull</span>
+          <span><kbd>W / S</kbd> Stigning / dykk (<kbd>↑ / ↓</kbd> støttes)</span>
+          <span><kbd>Shift</kbd> Etterbrenner</span>
+          <span><kbd>Mellomrom</kbd> Barrel-Roll</span>
+          <span><kbd>E</kbd> / <kbd>Klikk</kbd> Plasmakanon</span>
+        </div>
+      </div>
+
+      <aside class="sector-panel" aria-label="Velg sektor i solsystemet">
+        <span class="eyebrow" id="sector-tag">SEKTOR 01</span>
+        <h2 id="sector-title">Indre Solsystem</h2>
+        <p id="sector-desc"></p>
+        <div class="sector-list" id="sector-list"></div>
+      </aside>
+    </section>
+
+    <footer class="menu-footer">
+      <span id="pilot-foot">PILOT: KADETT</span>
+      <span>GRAVITASJONSSLYNGE · KODEKS · BULLET-TIME RELÉER</span>
+      <span>v1.0 / WEBGL 3D</span>
+    </footer>
+  </main>
+
+  <section id="hud" class="hidden" aria-label="Flyinstrument">
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span id="hud-cp">RELÉ 0 / 3 · PORTER 0</span>
+        <strong id="hud-time">00:00.00</strong>
+      </div>
+      <div class="hud-bar-wrap">
+        <div class="hud-bar-meta">
+          <span id="hud-sector">INDRE SOLSYSTEM</span>
+          <span>JUICE <b id="hud-juice">0</b> · <b id="hud-score">0</b> P</span>
+        </div>
+        <div class="bar-track"><i id="hud-progress"></i></div>
+      </div>
+      <button id="pause-btn" class="icon-btn" aria-label="Pause">Ⅱ</button>
+    </div>
+
+    <div id="hud-combo" class="hidden">
+      <div class="combo-row"><strong id="combo-mult">x1</strong><span id="combo-tag">STREAK</span></div>
+      <div class="combo-track"><i id="combo-bar"></i></div>
+    </div>
+
+    <div id="slingshot-hud" class="hidden">
+      <span id="slingshot-name">GRAVITASJONSBRØNN</span>
+      <div class="sling-track"><i id="slingshot-fill"></i></div>
+      <small id="slingshot-tip">TRYKK SHIFT NÅ!</small>
+    </div>
+
+    <aside id="discovery-card" class="hidden" aria-live="polite"></aside>
+    <div id="arcade-callouts" aria-live="polite"></div>
+
+    <div class="hud-bottom">
+      <div class="speed-box">
+        <div class="speed-main"><strong id="hud-speed">0</strong><span>M/S · ROMFART</span></div>
+        <div class="fuel-row"><span>WARP-ENERGI · SHIFT</span><b id="hud-energy-val">80</b>%</div>
+        <div class="bar-track"><i id="hud-energy"></i></div>
+      </div>
+      <div class="radar-box">
+        <canvas id="radar" width="144" height="144" aria-label="Bane-radar"></canvas>
+        <span>3D RADAR · PLANETER &amp; PORTER</span>
+      </div>
+    </div>
+
+    <div id="touch-controls">
+      <div class="touch-pad">
+        <div></div><button class="tbtn" data-t="up">▲</button><div></div>
+        <button class="tbtn" data-t="left">◀</button><button class="tbtn" data-t="roll">RULL</button><button class="tbtn" data-t="right">▶</button>
+        <div></div><button class="tbtn" data-t="down">▼</button><div></div>
+      </div>
+      <div class="touch-actions">
+        <button class="tbtn tbtn-fire" data-t="fire">LASER</button>
+        <button class="tbtn tbtn-boost" data-t="boost">WARP</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden" aria-label="Kunnskapsrelé">
+    <div class="quiz-head">
+      <span id="quiz-title">ORBITAL RELÉ 01 · BULLET-TIME (KLOKKEN STÅR)</span>
+      <button id="skip-quiz" class="text-btn">Hopp over →</button>
+    </div>
+    <h2 id="quiz-q"></h2>
+    <div id="quiz-answers"></div>
+    <div class="quiz-timer"><i id="quiz-time"></i></div>
+    <p id="quiz-exp"></p>
+  </section>
+
+  <div id="modal-backdrop" class="hidden">
+    <section id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button id="close-modal" class="close-btn" aria-label="Lukk">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+
+  <section id="results" class="screen hidden" aria-label="Resultat">
+    <div class="results-box">
+      <span class="eyebrow" id="res-eye">SEKTOR FULLFØRT</span>
+      <h2 id="res-title">Perfekt flyvning!</h2>
+      <div class="result-stats" id="res-stats"></div>
+      <p id="res-rank"></p>
+      <div id="res-learned" class="learned-box"></div>
+      <div class="result-actions">
+        <button id="res-retry" class="primary">FLY IGJEN ↻</button>
+        <button id="res-next" class="secondary">Neste sektor →</button>
+        <button id="res-codex" class="secondary">Se kodeks</button>
+        <button id="res-menu" class="text-btn">Til hovedmeny</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

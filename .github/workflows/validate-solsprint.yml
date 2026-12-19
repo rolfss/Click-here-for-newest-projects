@@ -1,0 +1,33 @@
+name: Kontroller SOLSPRINT
+on:
+  push:
+    branches: [main]
+    paths: ['solsprint/**', '.github/workflows/validate-solsprint.yml']
+  pull_request:
+    paths: ['solsprint/**', '.github/workflows/validate-solsprint.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fysikk-, kurs-, og spilltester
+        working-directory: solsprint
+        run: npm test
+      - name: Installer Playwright & Chromium
+        run: |
+          python3 -m pip install playwright==1.57.0
+          python3 -m playwright install --with-deps chromium
+      - name: Nettlesertest (WebGL desktop og mobil)
+        working-directory: solsprint
+        run: python3 tests/browser-smoke.py
