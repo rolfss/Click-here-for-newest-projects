@@ -349,6 +349,16 @@ export const ARCHIVAL_MAINTENANCE_RECORDS = Object.freeze([
     detail: 'Alle vilkårene må vurderes. Kommunikasjonskanalen avgjør ikke plikten. Arkivplikt og journalføringsplikt er forskjellige vurderinger; dokumentasjon kan være arkivpliktig uten journalføringsplikt.',
   }),
   record({
+    id: 'journal-message-thread', source: 'som-2025-6149',
+    title: 'Separat journalføring av meldinger i en SMS-tråd eller chat',
+    section: 'Sak 2025/6149, punkt 3.1 – Arkivering og journalføring',
+    topic: 'Journalføring', verifiedAt: '2026-12-29',
+    scope: 'Journalføringspliktige saksdokumenter i SMS og andre meldingstjenester',
+    tags: ['SMS', 'SMS-er', 'SMS-tråden', 'tekstmeldinger', 'meldingstråd', 'enkeltmeldinger', 'chat', 'WhatsApp', 'Signal', 'Messenger', 'skjermbilde', 'samleføring', 'journalføre', 'samlet', 'separat'],
+    summary: 'Vurder hver melding i en SMS-tråd eller chat for seg. Journalføringspliktige meldinger skal registreres separat og fortløpende. Én samlet journalpost for hele samtalen er ikke tilstrekkelig.',
+    detail: 'Ikke alle meldinger skal journalføres. For inngående og utgående meldinger krever arkivforskrifta § 14 første ledd at meldingen er et saksdokument etter offentleglova § 4, er eller blir saksbehandlet og har verdi som bekreftelse på forholdene den gjelder. Registrer metadata etter § 15 for hver journalføringspliktig melding. Et skjermbilde av samtalen erstatter ikke de enkelte registreringene. Sivilombudet vurderte saken etter tidligere regler og presiserte at de aktuelle pliktene for departementet er videreført fra 2026.',
+  }),
+  record({
     id: 'rules-journal-internal',
     source: 'archive-regulation',
     title: 'Organinterne dokumenter: skjønn og obligatoriske unntak',

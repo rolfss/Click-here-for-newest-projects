@@ -57,6 +57,16 @@ export const SOURCES = Object.freeze([
     "note": "Praktisk SIARD-produksjon og kontroll; særskilte vilkår for alternativ til Noark-uttrekk består."
   },
   {
+    id: 'som-2025-6149',
+    title: 'Arkivering, journalføring og behandling av krav om innsyn i en sammenstilling',
+    shortTitle: 'Sivilombudet – journalføring av meldinger (2025/6149)',
+    publisher: 'Sivilombudet', published: '23.02.2026', updated: '23.02.2026',
+    verifiedAt: '2026-12-29', type: 'Uttalelse fra Sivilombudet', status: 'ombud-opinion',
+    url: 'https://www.sivilombudet.no/uttalelser/arkivering-journalforing-og-behandling-av-krav-om-innsyn-i-en-sammenstilling/',
+    scope: 'Utenriksdepartementets journalføring av enkeltmeldinger i en korrespondanse',
+    note: 'Uttalelse 11.02.2026, publisert 23.02.2026. Punkt 3.1 forklarer hvilke plikter som er videreført etter regelendringen 1. januar 2026.'
+  },
+  {
     "id": "na-journal-guidance",
     "title": "Veileder for journalføring",
     "shortTitle": "Journalføring – praktisk veiledning",
