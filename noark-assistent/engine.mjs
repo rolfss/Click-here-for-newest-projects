@@ -347,7 +347,11 @@ export function answerQuestion(query, options = {}) {
     };
   }
 
-  const intentLead = intent && results.find((r) => r.record.id === intent.recordIds[0]);
+  // The Noark version and general extract description do not answer a schema question.
+  const schemaQuestion = (intent?.id === "version" || intent?.id === "extract")
+    && results[0].record.id === "req-8-15-17"
+    && /\b(?:xml[ -]?(?:schema|skjema)(?:et|er|ene)?|xsd)\b/i.test(cleanQuery);
+  const intentLead = intent && !schemaQuestion && results.find((r) => r.record.id === intent.recordIds[0]);
   // Never attach an intent's claim to an unrelated first result after reranking.
   const lead = intentLead ? intent.lead : results[0].record.summary;
   return {
